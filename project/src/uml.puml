@@ -1,0 +1,102 @@
+@startuml
+skinparam style strictuml
+skinparam classAttributeIconSize 0
+skinparam classFontStyle Bold
+hide enum methods
+
+class Main
+{
+    +{static}main(args : String[])
+}
+
+package view {
+    class ConfigScreen {
+    }
+    class PlacementScreen{
+    }
+    class MainScreen
+    {
+
+    }
+    class EndScreen {
+    }
+}
+
+package controller {
+    class Controller
+    {
+        + <<create>> Controller()
+    }
+
+}
+
+package model {
+
+    abstract class Game <<abstract>>
+    {
+    }
+    class ClassicGame extends Game {
+    }
+    class PacManGame extends Game
+    {
+    }
+
+    interface GameObserver <<interface>>
+    {
+
+    }
+
+    class Board {
+    }
+    class Wall {
+    }
+
+    package pawn {
+        abstract class Pawn <<abstract>>
+        {
+
+        }
+        class ClassicPawn extends Pawn {
+                 - m_remainingWalls : int
+                 - m_placedWalls : int
+        }
+        class GhostPawn extends Pawn {
+        }
+        class PacManPawn extends Pawn {
+        }
+    }
+
+    package bot {
+        class Bot {
+        }
+        interface actionStrategy <<interface>> {
+        }
+        class placeWall implements actionStrategy {
+        }
+        class movePawn implements actionStrategy {
+        }
+    }
+}
+
+' --- Main ---
+Main ..> Controller : "use"
+
+' --- view ---
+MainScreen ..|> GameObserver
+
+' --- controller ---
+Controller o-down-> "1\n - m_game" Game : "create and modify"
+ConfigScreen ..> Controller  : "use"
+PlacementScreen ..> Controller : "use"
+EndScreen ..> Controller : "use"
+MainScreen ..> Controller : "use"
+
+' --- model ---
+Game o--> "*\n - m_observers" GameObserver : < observe
+Game *--> "1\n - m_board" Board : "is played on"
+Game *--> "2..5\n - m_pawns" Pawn : "is played by"
+Game ..> actionStrategy : "use"
+Game *--> "1\n - m_bot" Bot : "share game state"
+Board *--> "*\n - m_walls" Wall : "contains"
+
+@enduml

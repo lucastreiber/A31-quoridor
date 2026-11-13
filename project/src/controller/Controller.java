@@ -1,29 +1,22 @@
 package controller;
 
-import model.Game;
-import view.ConfigScreen;
+import model.*;
 
-import javax.swing.*;
-import java.awt.*;
+public class Controller implements GameObserver {
 
-public class Controller {
-
-    private JFrame m_frame;
+    private AppModel m_app;
     private Game m_game;
 
-    public Controller() {
-        m_frame = new JFrame("Quoridor");
-        m_frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    public Controller(AppModel app) {
+        m_app = app;
     }
 
-    public void showConfigScreen() {
-        showScreen(new ConfigScreen(this));
+    public void restart() {
+        m_app.setStep(Step.CONFIG);
     }
 
-    private void showScreen(JPanel screen) {
-        m_frame.setContentPane(screen);
-        m_frame.pack();
-        m_frame.setLocationRelativeTo(null);
-        m_frame.setVisible(true);
+    @Override
+    public void updateGameOver() {
+        m_app.setStep(Step.END);
     }
 }

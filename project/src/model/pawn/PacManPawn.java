@@ -1,4 +1,4 @@
 package model.pawn;
 
-public class PacManPawn {
+public class PacManPawn extends Pawn {
 }

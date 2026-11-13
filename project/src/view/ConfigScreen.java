@@ -1,12 +1,15 @@
 package view;
 
 import controller.Controller;
+import model.Game;
+
 import javax.swing.*;
 import java.awt.*;
 
 public class ConfigScreen extends JPanel {
 
     private Controller m_controller;
+    //private Game m_game;
 
     public ConfigScreen(Controller controller)
     {

@@ -1,4 +1,4 @@
 package model.bot;
 
-public class MovePawn {
+public class MovePawn implements ActionStrategy{
 }

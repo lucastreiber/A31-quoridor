@@ -12,12 +12,21 @@ import java.awt.*;
 public class PlayingScreen extends  JPanel implements GameObserver, BoardObserver, PawnObserver {
 
     private Controller m_controller;
-    //private Game m_game;
+    private Game m_game;
 
     public PlayingScreen(Controller controller)
     {
         m_controller = controller;
         setPreferredSize(new Dimension(850, 650));
+        JLabel titleLabel = new JLabel("Playing Screen");
+        this.add(titleLabel);
+    }
+
+    public void setGame(Game game) {
+        m_game = game;
+        game.addObserver(this);
+        game.addBoardObserver(this);
+        game.addPawnObserver(this);
     }
 
     @Override

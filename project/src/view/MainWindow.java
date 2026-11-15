@@ -10,10 +10,10 @@ import javax.swing.*;
 public class MainWindow extends JFrame implements AppObserver {
 
     private AppModel m_app;
-    private JPanel m_configScreen;
-    private JPanel m_placementScreen;
-    private JPanel m_playingScreen;
-    private JPanel m_endScreen;
+    private ConfigScreen m_configScreen;
+    private PlacementScreen m_placementScreen;
+    private PlayingScreen m_playingScreen;
+    private EndScreen m_endScreen;
 
     public MainWindow(AppModel app, Controller controller){
         super("Quoridor");
@@ -30,11 +30,11 @@ public class MainWindow extends JFrame implements AppObserver {
             case CONFIG -> showScreen(m_configScreen);
             case PLACEMENT -> showScreen(m_placementScreen);
             case PLAYING -> {
-                //m_playingScreen.setGame();
+                m_playingScreen.setGame(m_app.getGame());
                 showScreen(m_playingScreen);
             }
             case END -> {
-                //m_endScreen.setGame();
+                //m_endScreen.setGame(m_app.getGame());
                 showScreen(m_endScreen);
             }
         }

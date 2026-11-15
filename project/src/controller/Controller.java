@@ -6,9 +6,27 @@ public class Controller implements GameObserver {
 
     private AppModel m_app;
     private Game m_game;
+    private GameFactory m_factory;
 
     public Controller(AppModel app) {
         m_app = app;
+        m_factory = new GameFactory();
+    }
+
+    public void classicCreation()
+    {
+        m_game = m_factory.createClassic();
+        m_game.addObserver(this);
+        m_app.setGame(m_game);
+        m_app.setStep(Step.PLAYING);
+    }
+
+    public void pacManCreation()
+    {
+        m_game = m_factory.createPacMan();
+        m_game.addObserver(this);
+        m_app.setGame(m_game);
+        m_app.setStep(Step.PLACEMENT);
     }
 
     public void restart() {

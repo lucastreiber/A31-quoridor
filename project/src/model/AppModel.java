@@ -6,6 +6,7 @@ public class AppModel {
 
     private ArrayList<AppObserver> m_observers;
     private Step m_currentStep;
+    private Game m_game;
 
     public AppModel() {
         m_observers = new ArrayList<>();
@@ -28,5 +29,13 @@ public class AppModel {
         for ( AppObserver obs : m_observers ) {
             obs.updateStep(m_currentStep);
         }
+    }
+
+    public void setGame(Game game) {
+        m_game = game;
+    }
+
+    public Game getGame() {
+        return m_game;
     }
 }

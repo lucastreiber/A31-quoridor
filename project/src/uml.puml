@@ -23,6 +23,7 @@ package view {
     }
     class PlayingScreen extends javax.swing.JPanel {
         + <<create>> PlayingScreen(controller : Controller)
+        + setGame(game : Game)
         + updateGameOver()
     }
     class EndScreen extends javax.swing.JPanel {
@@ -34,6 +35,8 @@ package controller {
     class Controller
     {
         + <<create>> Controller(app : AppModel)
+        + classicCreation()
+        + pacManCreation()
         + restart()
         + updateGameOver()
     }
@@ -46,6 +49,8 @@ package model {
         + addObserver(e : AppObserver)
         + setStep(step : Step)
         - notifyObserversStep()
+        + setGame(game : Game)
+        + getGame() : Game
     }
     interface AppObserver <<interface>> {
         + updateStep(step : Step)
@@ -59,6 +64,15 @@ package model {
 
     abstract class Game <<abstract>>
     {
+        + <<create>> Game()
+        + addObserver(e : GameObserver)
+        + addBoardObserver(o : BoardObserver)
+        + addPawnObserver(o : PawnObserver)
+    }
+    class GameFactory {
+        + <<create>> GameFactory()
+        + createClassic() : Game
+        + createPacMan() : Game
     }
     class ClassicGame extends Game {
         + <<create>> ClassicGame()
@@ -74,6 +88,7 @@ package model {
 
     class Board {
         + <<create>> Board()
+        + addObserver(e : BoardObserver)
     }
     interface BoardObserver <<interface>> {
     }
@@ -84,6 +99,8 @@ package model {
     package pawn {
         abstract class Pawn <<abstract>>
         {
+            + <<create>> Pawn()
+            + addObserver(e : PawnObserver)
         }
         class ClassicPawn extends Pawn {
             - m_remainingWalls : int
@@ -142,11 +159,16 @@ EndScreen o--> "1\n - m_game" Game : "consult"
 ' --- controller ---
 Controller ..|> GameObserver
 Controller o--> "1\n - m_app" AppModel : "modify"
-Controller o--> "0..1\n - m_game" Game : "create and modify"
+Controller o--> "0..1\n - m_game" Game : "modify"
+Controller *--> "1\n - m_factory" GameFactory : "use"
 
 ' --- model ---
 AppModel o--> "*\n - m_observers" AppObserver : < observe
 AppModel --> "1\n - m_currentStep" Step : "current step"
+AppModel o--> "0..1\n - m_game" Game : "current game"
+
+GameFactory ..> ClassicGame : "create"
+GameFactory ..> PacManGame : "create"
 
 Game o--> "*\n - m_observers" GameObserver : < observe
 Game *--> "1\n - m_board" Board : "is played on"

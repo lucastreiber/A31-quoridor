@@ -16,7 +16,27 @@ package view {
         - showScreen(screen : JPanel)
     }
     class ConfigScreen extends javax.swing.JPanel {
+        - {static} BUTTON_SIZE : Dimension
+        - {static} DEFAULT_COLOR : Color
+        - {static} SELECTED_COLOR : Color
+        - m_contentPnl : JPanel
+        - m_modePnl : JPanel
+        - m_classicSettingsPnl : JPanel
+        - m_pacManSettingsPnl : JPanel
+        - m_nbPlayers : Integer
+        - m_gridSize : Integer
+        - m_nbWalls : Integer
+        - m_againstBot : Boolean
+        - m_playBtn : JButton
         + <<create>> ConfigScreen(controller : Controller)
+        - initModeChoice() : JPanel
+        - initClassicSettings() : JPanel
+        - initPacManSettings() : JPanel
+        - fillContent(newPanel : JPanel)
+        + customizeButtons(myList : JButton[])
+        - highlight(selected : JButton, group : JButton[])
+        - updatePlayButton()
+        - setButtonEnabled(btn : JButton, enabled : boolean)
     }
     class PlacementScreen extends javax.swing.JPanel {
         + <<create>> PlacementScreen(controller : Controller)
@@ -35,8 +55,8 @@ package controller {
     class Controller
     {
         + <<create>> Controller(app : AppModel)
-        + classicCreation()
-        + pacManCreation()
+        + classicCreation(nbPlayer : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
+        + pacManCreation(gridSize : Integer)
         + restart()
         + updateGameOver()
     }

@@ -13,7 +13,7 @@ public class Controller implements GameObserver {
         m_factory = new GameFactory();
     }
 
-    public void classicCreation()
+    public void classicCreation(Integer nbPlayer, Integer gridSize, Integer nbWalls, Boolean againstBot)
     {
         m_game = m_factory.createClassic();
         m_game.addObserver(this);
@@ -21,7 +21,7 @@ public class Controller implements GameObserver {
         m_app.setStep(Step.PLAYING);
     }
 
-    public void pacManCreation()
+    public void pacManCreation(Integer gridSize)
     {
         m_game = m_factory.createPacMan();
         m_game.addObserver(this);

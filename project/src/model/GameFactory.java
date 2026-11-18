@@ -4,13 +4,13 @@ public class GameFactory {
 
     public GameFactory() {}
 
-    public Game createClassic()
+    public Game createClassic(Integer nbPlayer, Integer gridSize, Integer nbWalls, Boolean againstBot)
     {
-        return new ClassicGame();
+        return new ClassicGame(nbPlayer, gridSize, nbWalls, againstBot);
     }
 
-    public Game createPacMan()
+    public Game createPacMan(Integer gridSize)
     {
-        return new PacManGame();
+        return new PacManGame(gridSize);
     }
 }

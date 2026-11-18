@@ -45,6 +45,8 @@ package view {
         + <<create>> PlayingScreen(controller : Controller)
         + setGame(game : Game)
         + updateGameOver()
+        + updateCurrentPawn()
+        + updateWallPlaced(wall : Wall)
     }
     class EndScreen extends javax.swing.JPanel {
         + <<create>> EndScreen(controller : Controller)
@@ -59,6 +61,7 @@ package controller {
         + pacManCreation(gridSize : Integer)
         + restart()
         + updateGameOver()
+        + updateCurrentPawn()
     }
 }
 
@@ -84,42 +87,89 @@ package model {
 
     abstract class Game <<abstract>>
     {
-        + <<create>> Game()
+        - m_currentPawnIndex : int
+        - m_winnerIndex : int
+        - m_over : boolean
+        + <<create>> Game(gridSize : Integer)
+        + movePawn(target : Position)
+        + placeWall(wall : Wall)
+        + endTurn()
+        # {abstract} verifyGameOver()
+        # {abstract} isValidMove(pawn : Pawn, target : Position) : boolean
+        # {abstract} canPlaceWall(pawn : Pawn, wall : Wall) : boolean
         + addObserver(e : GameObserver)
         + addBoardObserver(o : BoardObserver)
         + addPawnObserver(o : PawnObserver)
+        - notifyGameOver()
+        - notifyCurrentPawn()
+        + getBoardSize() : int
+        + getNbPawns() : int
+        + getPawnPosition(index : int) : Position
+        + getCurrentPawnIndex() : int
+        + isOver() : boolean
+        + getWinnerIndex() : int
+        + getWalls() : List<Wall>
     }
     class GameFactory {
         + <<create>> GameFactory()
-        + createClassic() : Game
-        + createPacMan() : Game
+        + createClassic(nbPlayer : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean) : Game
+        + createPacMan(gridSize : Integer) : Game
     }
     class ClassicGame extends Game {
-        + <<create>> ClassicGame()
+        + <<create>> ClassicGame(nbPlayer : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
+        # verifyGameOver()
+        # isValidMove(pawn : Pawn, pos : Position) : boolean
+        # canPlaceWall(pawn : Pawn, wall : Wall) : boolean
     }
     class PacManGame extends Game
     {
-        + <<create>> PacManGame()
+        + <<create>> PacManGame(gridSize : Integer)
+        # verifyGameOver()
+        # isValidMove(pawn : Pawn, pos : Position) : boolean
+        # canPlaceWall(pawn : Pawn, wall : Wall) : boolean
     }
     interface GameObserver <<interface>>
     {
         + updateGameOver()
+        + updateCurrentPawn()
     }
 
     class Board {
-        + <<create>> Board()
+        - m_gridSize : Integer
+        - m_wallGrid : boolean[][]
+        + <<create>> Board(gridSize : Integer)
+        + addWall(wall : Wall)
         + addObserver(e : BoardObserver)
+        - notifyWallPlaced(wall : Wall)
+        + getSize() : Integer
+        + getWalls() : List<Wall>
     }
     interface BoardObserver <<interface>> {
+        + updateWallPlaced(wall : Wall)
     }
     class Wall {
-        + <<create>> Wall()
+        + <<create>> Wall(pos : Position, ori : Orientation)
+        + getPosition() : Position
+        + getOrientation() : Orientation
+    }
+    class Position {
+        - m_row : int {readOnly}
+        - m_col : int {readOnly}
+        + <<create>> Position(row : int, col : int)
+        + getRow() : int
+        + getCol() : int
+    }
+    enum Orientation {
+        HORIZONTAL
+        VERTICAL
     }
 
     package pawn {
         abstract class Pawn <<abstract>>
         {
             + <<create>> Pawn()
+            + moveTo(target : Position)
+            + getPosition() : Position
             + addObserver(e : PawnObserver)
         }
         class ClassicPawn extends Pawn {
@@ -195,8 +245,11 @@ Game *--> "1\n - m_board" Board : "is played on"
 Game *--> "2..5\n - m_pawns" Pawn : "is played by"
 Game *--> "0..1\n - m_bot" Bot : "share game state"
 Game ..> ActionStrategy : "use"
-Board *--> "*\n - m_walls" Wall : "contains"
+Board o--> "*\n - m_walls" Wall : "contains"
 Board o--> "*\n - m_observers" BoardObserver : < observe
+Wall --> "1\n - m_position" Position : "is placed at"
+Wall --> "1\n - m_orientation" Orientation
+Pawn ..> Position : "use"
 Pawn o--> "*\n - m_observers" PawnObserver : < observe
 Bot o--> "1\n - m_strategy" ActionStrategy : "select"
 @enduml

@@ -4,6 +4,7 @@ import controller.Controller;
 import model.BoardObserver;
 import model.Game;
 import model.GameObserver;
+import model.Wall;
 import model.pawn.PawnObserver;
 
 import javax.swing.*;
@@ -33,4 +34,15 @@ public class PlayingScreen extends  JPanel implements GameObserver, BoardObserve
     public void updateGameOver() {
 
     }
+
+    @Override
+    public void updateWallPlaced(Wall wall) {
+
+    }
+
+    @Override
+    public void updateCurrentPawn() {
+
+    }
+
 }

@@ -15,7 +15,7 @@ public class Controller implements GameObserver {
 
     public void classicCreation(Integer nbPlayer, Integer gridSize, Integer nbWalls, Boolean againstBot)
     {
-        m_game = m_factory.createClassic();
+        m_game = m_factory.createClassic(nbPlayer, gridSize, nbWalls, againstBot);
         m_game.addObserver(this);
         m_app.setGame(m_game);
         m_app.setStep(Step.PLAYING);
@@ -23,7 +23,7 @@ public class Controller implements GameObserver {
 
     public void pacManCreation(Integer gridSize)
     {
-        m_game = m_factory.createPacMan();
+        m_game = m_factory.createPacMan(gridSize);
         m_game.addObserver(this);
         m_app.setGame(m_game);
         m_app.setStep(Step.PLACEMENT);
@@ -37,4 +37,7 @@ public class Controller implements GameObserver {
     public void updateGameOver() {
         m_app.setStep(Step.END);
     }
+
+    @Override
+    public void updateCurrentPawn(){}
 }

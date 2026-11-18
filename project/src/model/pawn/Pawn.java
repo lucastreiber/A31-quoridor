@@ -1,6 +1,7 @@
 package model.pawn;
 
 import model.BoardObserver;
+import model.Position;
 
 import java.util.ArrayList;
 
@@ -10,6 +11,15 @@ public abstract class Pawn {
 
     public Pawn() {
         m_observers = new ArrayList<>();
+    }
+
+    public void moveTo(Position target) {
+        //TODO
+    }
+
+    public Position getPosition() {
+        //TODO
+        return new Position(0,0);
     }
 
     public void addObserver(PawnObserver e)

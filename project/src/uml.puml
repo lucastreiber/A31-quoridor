@@ -94,6 +94,8 @@ package model {
         + movePawn(target : Position)
         + placeWall(wall : Wall)
         + endTurn()
+        # isOccupied(pos : Position) : boolean
+        # setWinner(pawnIndex : int)
         # {abstract} verifyGameOver()
         # {abstract} isValidMove(pawn : Pawn, target : Position) : boolean
         # {abstract} canPlaceWall(pawn : Pawn, wall : Wall) : boolean
@@ -102,13 +104,21 @@ package model {
         + addPawnObserver(o : PawnObserver)
         - notifyGameOver()
         - notifyCurrentPawn()
+        # isInside(pos : Position) : boolean
+        # isBlocked(from : Position, to : Position) : boolean
+        # getCurrentPawnPosition() : Position
+        # getCurrentPawnStartLocation() : Location
+        # getPawnStartLocation(index : int) : Location
+        # hasPathToRow(start : Position, targetRow : int, testWall : Wall) : boolean
+        # hasPathToCol(start : Position, targetCol : int, testWall : Wall) : boolean
+        # isValidWall(wall : Wall) : boolean
+        # addPawn(pawn : Pawn)
         + getBoardSize() : int
         + getNbPawns() : int
         + getPawnPosition(index : int) : Position
         + getCurrentPawnIndex() : int
         + isOver() : boolean
         + getWinnerIndex() : int
-        + getWalls() : List<Wall>
     }
     class GameFactory {
         + <<create>> GameFactory()
@@ -116,10 +126,13 @@ package model {
         + createPacMan(gridSize : Integer) : Game
     }
     class ClassicGame extends Game {
-        + <<create>> ClassicGame(nbPlayer : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
+        - m_nbPlayers : Integer
+        + <<create>> ClassicGame(nbPlayers : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
         # verifyGameOver()
         # isValidMove(pawn : Pawn, pos : Position) : boolean
         # canPlaceWall(pawn : Pawn, wall : Wall) : boolean
+        - hasReachedGoal(pos : Position, start : Location) : boolean
+        - hasPathToGoal(pawnIndex : int, testWall : Wall) : boolean
     }
     class PacManGame extends Game
     {
@@ -139,6 +152,11 @@ package model {
         - m_wallGrid : boolean[][]
         + <<create>> Board(gridSize : Integer)
         + addWall(wall : Wall)
+        + isInside(pos : Position) : boolean
+        + isBlocked(current : Position, target : Position) : boolean
+        + isValidWall(wall : Wall) : boolean
+        + hasPathToRow(start : Position, targetRow : int, testWall : Wall) : boolean
+        + hasPathToCol(start : Position, targetCol : int, testWall : Wall) : boolean
         + addObserver(e : BoardObserver)
         - notifyWallPlaced(wall : Wall)
         + getSize() : Integer
@@ -152,16 +170,24 @@ package model {
         + getPosition() : Position
         + getOrientation() : Orientation
     }
-    class Position {
+    class Position <<final>> {
         - m_row : int {readOnly}
         - m_col : int {readOnly}
         + <<create>> Position(row : int, col : int)
+        + isEquals(other : Position) : boolean
+        + isNeighbour(target : Position) : boolean
         + getRow() : int
         + getCol() : int
     }
     enum Orientation {
         HORIZONTAL
         VERTICAL
+    }
+    enum Location {
+        TOP
+        RIGHT
+        BOTTOM
+        LEFT
     }
 
     package pawn {
@@ -170,12 +196,14 @@ package model {
             + <<create>> Pawn()
             + moveTo(target : Position)
             + getPosition() : Position
+            + getStartLocation() : Location
             + addObserver(e : PawnObserver)
         }
         class ClassicPawn extends Pawn {
             - m_remainingWalls : int
             - m_placedWalls : int
             + <<create>> ClassicPawn()
+            + getRemainingWalls() : int
         }
         class GhostPawn extends Pawn {
             + <<create>> GhostPawn()
@@ -250,6 +278,8 @@ Board o--> "*\n - m_observers" BoardObserver : < observe
 Wall --> "1\n - m_position" Position : "is placed at"
 Wall --> "1\n - m_orientation" Orientation
 Pawn ..> Position : "use"
+Pawn --> "1\n - m_startLocation" Location : "starts at"
+ClassicGame ..> ClassicPawn : "use"
 Pawn o--> "*\n - m_observers" PawnObserver : < observe
 Bot o--> "1\n - m_strategy" ActionStrategy : "select"
 @enduml

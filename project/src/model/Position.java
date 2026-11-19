@@ -1,6 +1,6 @@
 package model;
 
-public class Position {
+public final class Position {
 
     private final int m_row;
     private final int m_col;
@@ -8,6 +8,18 @@ public class Position {
     public Position(int row, int col) {
         m_row = row;
         m_col = col;
+    }
+
+    public boolean isEquals(Position other) {
+        return m_row == other.getRow() && m_col == other.getCol();
+    }
+
+    public boolean isNeighbour(Position target) {
+        int targetRow = target.getRow();
+        int targetCol = target.getCol();
+        boolean sameRow = m_row == targetRow && (m_col + 1 == targetCol || m_col - 1 == targetCol);
+        boolean sameCol = m_col == targetCol && (m_row + 1 == targetRow || m_row - 1 == targetRow);
+        return sameRow || sameCol;
     }
 
     public int getRow() {

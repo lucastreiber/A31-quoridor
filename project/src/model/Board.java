@@ -1,5 +1,7 @@
 package model;
 
+import model.pawn.Pawn;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -58,6 +60,39 @@ public class Board {
         }
         m_walls.add(wall);
         notifyWallPlaced(wall);
+    }
+
+    public boolean isInside(Position pos) {
+        int row = pos.getRow();
+        int col = pos.getCol();
+        return row >= 0 && row < m_gridSize && col >= 0 && col < m_gridSize;
+    }
+
+    // We want to verify if there is a wall between two neighbouring tiles
+    // The space between them in m_wallGrid is in the middle of their indices => we calculate the average between them
+    // Exemple : pos1(row1,col1) and pos2(row2,col2) =>
+    // in the grid, the middle is at [2*((row1 + row2)/2)][2*((row1 + row2)/2)]
+    public boolean isBlocked(Position current, Position target) {
+        int row = current.getRow() + target.getRow();
+        int col = current.getCol() + target.getCol();
+        return m_wallGrid[row][col];
+    }
+
+    public boolean isValidWall(Wall wall) {
+        //TODO
+        return true;
+    }
+
+    // Is there a path from start to reach targetRow, even if we place the testWall ?
+    public boolean hasPathToRow(Position start, int targetRow, Wall testWall) {
+        //TODO
+        return true;
+    }
+
+    // Is there a path from start to reach targetCol, even if we place the testWall ?
+    public boolean hasPathToCol(Position start, int targetCol, Wall testWall) {
+        //TODO
+        return true;
     }
 
     public void addObserver(BoardObserver e)

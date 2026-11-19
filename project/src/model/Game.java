@@ -53,7 +53,6 @@ public abstract class Game {
         endTurn();
     }
 
-    // Common end of every turn
     public void endTurn() {
         // Different for each game mode
         verifyGameOver();
@@ -63,6 +62,20 @@ public abstract class Game {
             m_currentPawnIndex = (m_currentPawnIndex + 1) % m_pawns.size();
             notifyCurrentPawn();
         }
+    }
+
+    protected boolean isOccupied(Position pos) {
+        for (Pawn p : m_pawns) {
+            if (p.getPosition().isEquals(pos)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    protected void setWinner(int pawnIndex) {
+        m_over = true;
+        m_winnerIndex = pawnIndex;
     }
 
     // Methods that are different for each game mode
@@ -97,6 +110,36 @@ public abstract class Game {
         }
     }
 
+    protected boolean isInside(Position pos) {return m_board.isInside(pos);}
+
+    protected boolean isBlocked(Position from, Position to) {return m_board.isBlocked(from, to);}
+
+    protected Position getCurrentPawnPosition() {
+        return m_pawns.get(m_currentPawnIndex).getPosition();
+    }
+
+    protected Location getCurrentPawnStartLocation() {
+        return m_pawns.get(m_currentPawnIndex).getStartLocation();
+    }
+
+    protected Location getPawnStartLocation(int index) {
+        return m_pawns.get(index).getStartLocation();
+    }
+
+    protected boolean hasPathToRow(Position start, int targetRow, Wall testWall) {
+        return m_board.hasPathToRow(start, targetRow, testWall);
+    }
+
+    protected boolean hasPathToCol(Position start, int targetCol, Wall testWall) {
+        return m_board.hasPathToCol(start, targetCol, testWall);
+    }
+
+    protected boolean isValidWall(Wall wall) {
+        return m_board.isValidWall(wall);
+    }
+
+    protected void addPawn(Pawn pawn) {m_pawns.add(pawn);}
+
     public int getBoardSize() {
         return m_board.getSize();
     }
@@ -121,8 +164,5 @@ public abstract class Game {
         return m_winnerIndex;
     }
 
-    public List<Wall> getWalls() {
-        return m_board.getWalls();
-    }
 
 }

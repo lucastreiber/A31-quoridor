@@ -12,10 +12,14 @@ public abstract class Pawn {
 
     private ArrayList<PawnObserver> m_observers;
     private Location m_startLocation;
+    private Position m_position;
+    private Position m_startPosition;
+    private int m_nbMoves;
 
-    public Pawn() {
+    public Pawn(Position startPosition, Location startLocation) {
         m_observers = new ArrayList<>();
-        m_startLocation = TOP;
+        m_startLocation = startLocation;
+        m_startPosition = startPosition;
     }
 
     public void moveTo(Position target) {

@@ -15,13 +15,13 @@ public abstract class Game {
     private int m_winnerIndex;
     private boolean m_over;
 
-    public Game(Integer gridSize) {
+    protected Game(Integer gridSize) {
         m_observers = new ArrayList<>();
         m_board = new Board(gridSize);
         m_pawns = new ArrayList<>();
         m_currentPawnIndex = 0;
         // We add a classic pawn to the list for tests
-        m_pawns.add(new ClassicPawn());
+        m_pawns.add(new ClassicPawn(new Position(0, 0), Location.TOP, 10));
         m_over = false;
         m_winnerIndex = -1;
     }

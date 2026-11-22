@@ -46,6 +46,8 @@ package view {
         + setGame(game : Game)
         + updateGameOver()
         + updateCurrentPawn()
+        + updateGumEaten()
+        + updateLifeLost()
         + updateWallPlaced(wall : Wall)
     }
     class EndScreen extends javax.swing.JPanel {
@@ -62,6 +64,8 @@ package controller {
         + restart()
         + updateGameOver()
         + updateCurrentPawn()
+        + updateGumEaten()
+        + updateLifeLost()
     }
 }
 
@@ -90,9 +94,12 @@ package model {
         - m_currentPawnIndex : int
         - m_winnerIndex : int
         - m_over : boolean
-        + <<create>> Game(gridSize : Integer)
+        # <<create>> Game(gridSize : Integer)
         + movePawn(target : Position)
         + placeWall(wall : Wall)
+        # afterWallPlaced(pawn : Pawn)
+        # afterMove(pawn : Pawn)
+        # nextPawnIndex() : int
         + endTurn()
         # isOccupied(pos : Position) : boolean
         # setWinner(pawnIndex : int)
@@ -104,6 +111,8 @@ package model {
         + addPawnObserver(o : PawnObserver)
         - notifyGameOver()
         - notifyCurrentPawn()
+        # notifyGumEaten()
+        # notifyLifeLost()
         # isInside(pos : Position) : boolean
         # isBlocked(from : Position, to : Position) : boolean
         # getCurrentPawnPosition() : Position
@@ -119,6 +128,11 @@ package model {
         + getCurrentPawnIndex() : int
         + isOver() : boolean
         + getWinnerIndex() : int
+        + getWalls() : List<Wall>
+        + getRemainingWalls(index : int) : int
+        + getPlacedWalls(index : int) : int
+        + getNbMoves(index : int) : int
+        + isPacMan(index : int) : boolean
     }
     class GameFactory {
         + <<create>> GameFactory()
@@ -136,15 +150,34 @@ package model {
     }
     class PacManGame extends Game
     {
+        - m_eatenGums : int
         + <<create>> PacManGame(gridSize : Integer)
         # verifyGameOver()
         # isValidMove(pawn : Pawn, pos : Position) : boolean
         # canPlaceWall(pawn : Pawn, wall : Wall) : boolean
+        # afterMove(pawn : Pawn)
+        # nextPawnIndex() : int
+        - resetRound()
+        + placeFixedWalls()
+        + placeRandomWalls()
+        + isPacManWinner() : boolean
+        + getSuperPacGumPositions() : List<Position>
+        + getLives() : int
+        + getEatenGums() : int
     }
+
+    class SuperPacGum {
+        - m_position : Position
+        + <<create>> SuperPacGum(position : Position)
+        + getPosition() : Position
+    }
+
     interface GameObserver <<interface>>
     {
         + updateGameOver()
         + updateCurrentPawn()
+        + updateGumEaten()
+        + updateLifeLost()
     }
 
     class Board {
@@ -193,25 +226,37 @@ package model {
     package pawn {
         abstract class Pawn <<abstract>>
         {
-            + <<create>> Pawn()
+            - m_nbMoves : int
+            + <<create>> Pawn(startPosition : Position, startLocation : Location)
             + moveTo(target : Position)
+            + resetPosition()
             + getPosition() : Position
             + getStartLocation() : Location
+            + getNbMoves() : int
             + addObserver(e : PawnObserver)
         }
         class ClassicPawn extends Pawn {
             - m_remainingWalls : int
             - m_placedWalls : int
-            + <<create>> ClassicPawn()
+            + <<create>> ClassicPawn(startPosition : Position, startLocation : Location, nbWalls : int)
+            + useWall()
             + getRemainingWalls() : int
+            + getPlacedWalls() : int
         }
         class GhostPawn extends Pawn {
-            + <<create>> GhostPawn()
+            - m_eaten : boolean
+            + <<create>> GhostPawn(startPosition : Position, startLocation : Location)
+            + setEaten(eaten : boolean)
+            + isEaten() : boolean
         }
         class PacManPawn extends Pawn {
-            + <<create>> PacManPawn()
+            - m_lives : int
+            + <<create>> PacManPawn(startPosition : Position, startLocation : Location)
+            + loseLife()
+            + getLives() : int
         }
         interface PawnObserver <<interface>> {
+            + updatePawnMoved()
         }
     }
 
@@ -262,7 +307,7 @@ Controller *--> "1\n - m_factory" GameFactory : "use"
 
 ' --- model ---
 AppModel o--> "*\n - m_observers" AppObserver : < observe
-AppModel --> "1\n - m_currentStep" Step : "current step"
+AppModel o--> "1\n - m_currentStep" Step : "current step"
 AppModel o--> "0..1\n - m_game" Game : "current game"
 
 GameFactory ..> ClassicGame : "create"
@@ -275,11 +320,15 @@ Game *--> "0..1\n - m_bot" Bot : "share game state"
 Game ..> ActionStrategy : "use"
 Board o--> "*\n - m_walls" Wall : "contains"
 Board o--> "*\n - m_observers" BoardObserver : < observe
-Wall --> "1\n - m_position" Position : "is placed at"
-Wall --> "1\n - m_orientation" Orientation
-Pawn ..> Position : "use"
-Pawn --> "1\n - m_startLocation" Location : "starts at"
+Wall o--> "1\n - m_position" Position : "is placed at"
+Wall o--> "1\n - m_orientation" Orientation
+Pawn o--> "1\n - m_position" Position : "is at"
+Pawn o--> "1\n - m_startPosition" Position : "starts at"
+Pawn o--> "1\n - m_startLocation" Location : "starts at"
 ClassicGame ..> ClassicPawn : "use"
 Pawn o--> "*\n - m_observers" PawnObserver : < observe
 Bot o--> "1\n - m_strategy" ActionStrategy : "select"
+
+PacManGame *--> "0..4\n - m_superPacGums" SuperPacGum : "contains"
+SuperPacGum o--> "1\n - m_position" Position : "is at"
 @enduml

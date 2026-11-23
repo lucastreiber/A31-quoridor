@@ -9,8 +9,13 @@ public class Wall {
         m_orientation = ori;
     }
 
+    public Wall(Wall other) {
+        m_orientation = other.getOrientation();
+        m_position = other.getPosition();
+    }
+
     public Position getPosition() {
-        return m_position;
+        return new Position(m_position);
     }
 
     public Orientation getOrientation() {

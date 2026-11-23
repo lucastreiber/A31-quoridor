@@ -20,15 +20,18 @@ public abstract class Pawn {
         m_observers = new ArrayList<>();
         m_startLocation = startLocation;
         m_startPosition = startPosition;
+        m_position = startPosition;
+        m_nbMoves = 0;
     }
 
     public void moveTo(Position target) {
-        //TODO
+        m_position = target;
+        m_nbMoves++;
+        notifyPawnMoved();
     }
 
     public Position getPosition() {
-        //TODO
-        return new Position(0,0);
+        return new Position(m_position);
     }
 
     public Location getStartLocation() {
@@ -38,5 +41,11 @@ public abstract class Pawn {
     public void addObserver(PawnObserver e)
     {
         m_observers.add(e);
+    }
+
+    private void notifyPawnMoved() {
+        for (PawnObserver o : m_observers) {
+            o.updatePawnMoved();
+        }
     }
 }

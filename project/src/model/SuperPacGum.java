@@ -8,6 +8,10 @@ public class SuperPacGum {
         m_position = pos;
     }
 
+    public SuperPacGum(SuperPacGum other){
+        m_position = new Position(other.getPosition());
+    }
+
     public Position getPosition(){
         return m_position;
     }

@@ -10,6 +10,11 @@ public final class Position {
         m_col = col;
     }
 
+    public Position(Position other) {
+        m_row = other.getRow();
+        m_col = other.getCol();
+    }
+
     public boolean isEquals(Position other) {
         return m_row == other.getRow() && m_col == other.getCol();
     }

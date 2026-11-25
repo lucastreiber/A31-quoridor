@@ -29,6 +29,14 @@ public class Controller implements GameObserver {
         m_app.setStep(Step.PLACEMENT);
     }
 
+    public void movePawn(Position target) {
+        m_app.getGame().movePawn(target);
+    }
+
+    public void placeWall(Wall wall) {
+        m_app.getGame().placeWall(wall);
+    }
+
     public void restart() {
         m_app.setStep(Step.CONFIG);
     }

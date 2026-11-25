@@ -20,10 +20,16 @@ public abstract class Game {
         m_board = new Board(gridSize);
         m_pawns = new ArrayList<>();
         m_currentPawnIndex = 0;
-        // We add a classic pawn to the list for tests
-        m_pawns.add(new ClassicPawn(new Position(0, 0), Location.TOP, 10));
+        // We add classic pawns to the list for tests
+        m_pawns.add(new ClassicPawn(new Position(0, gridSize/2), Location.TOP, 10));
+        m_pawns.add(new ClassicPawn(new Position(gridSize - 1, gridSize/2), Location.BOTTOM, 10));
+        m_pawns.add(new ClassicPawn(new Position(gridSize/2, 0), Location.RIGHT, 10));
+        m_pawns.add(new ClassicPawn(new Position(gridSize/2, gridSize - 1), Location.LEFT, 10));
         m_over = false;
         m_winnerIndex = -1;
+        // We add walls in the board for the test
+        m_board.addWall(new Wall(new Position(0, 3), Orientation.HORIZONTAL));
+        m_board.addWall(new Wall(new Position(6, 4), Orientation.VERTICAL));
     }
 
     // Called by the controller when the user clicks a cell (or by the bot)
@@ -115,7 +121,8 @@ public abstract class Game {
     protected boolean isBlocked(Position from, Position to) {return m_board.isBlocked(from, to);}
 
     protected Position getCurrentPawnPosition() {
-        return m_pawns.get(m_currentPawnIndex).getPosition();
+        // We return a copy of the original Position to preserve the strong encapsulation
+        return new Position(m_pawns.get(m_currentPawnIndex).getPosition());
     }
 
     protected Location getCurrentPawnStartLocation() {
@@ -149,7 +156,8 @@ public abstract class Game {
     }
 
     public Position getPawnPosition(int index) {
-        return m_pawns.get(index).getPosition();
+        // We return a copy of the original Position to preserve the strong encapsulation
+        return new Position(m_pawns.get(index).getPosition());
     }
 
     public int getCurrentPawnIndex() {
@@ -163,6 +171,8 @@ public abstract class Game {
     public int getWinnerIndex() {
         return m_winnerIndex;
     }
+
+    public List<Wall> getWalls() {return m_board.getWalls();}
 
 
 }

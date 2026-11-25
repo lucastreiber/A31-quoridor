@@ -42,13 +42,27 @@ package view {
         + <<create>> PlacementScreen(controller : Controller)
     }
     class PlayingScreen extends javax.swing.JPanel {
+        - m_infoPnl : JPanel
         + <<create>> PlayingScreen(controller : Controller)
         + setGame(game : Game)
-        + updateGameOver()
+    }
+    class BoardPanel extends javax.swing.JPanel {
+        - {static} CELL : int
+        - {static} GAP : int
+        - {static} MARGIN : int
+        - {static} PAWN_COLORS : Color[]
+        + <<create>> BoardPanel(controller : Controller)
+        - handleClick(x : int, y : int)
+        + setGame(game : Game)
+        # paintComponent(g : Graphics)
+        - x(col : int) : int
+        - y(row : int) : int
+        + updateWallPlaced(wall : Wall)
+        + updatePawnMoved()
         + updateCurrentPawn()
+        + updateGameOver()
         + updateGumEaten()
         + updateLifeLost()
-        + updateWallPlaced(wall : Wall)
     }
     class EndScreen extends javax.swing.JPanel {
         + <<create>> EndScreen(controller : Controller)
@@ -61,6 +75,8 @@ package controller {
         + <<create>> Controller(app : AppModel)
         + classicCreation(nbPlayer : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
         + pacManCreation(gridSize : Integer)
+        + movePawn(target : Position)
+        + placeWall(wall : Wall)
         + restart()
         + updateGameOver()
         + updateCurrentPawn()
@@ -200,6 +216,7 @@ package model {
     }
     class Wall {
         + <<create>> Wall(pos : Position, ori : Orientation)
+        + <<create>> Wall(other : Wall)
         + getPosition() : Position
         + getOrientation() : Orientation
     }
@@ -207,6 +224,7 @@ package model {
         - m_row : int {readOnly}
         - m_col : int {readOnly}
         + <<create>> Position(row : int, col : int)
+        + <<create>> Position(other : Position)
         + isEquals(other : Position) : boolean
         + isNeighbour(target : Position) : boolean
         + getRow() : int
@@ -234,6 +252,7 @@ package model {
             + getStartLocation() : Location
             + getNbMoves() : int
             + addObserver(e : PawnObserver)
+            - notifyPawnMoved()
         }
         class ClassicPawn extends Pawn {
             - m_remainingWalls : int
@@ -293,10 +312,13 @@ PlacementScreen o--> "1\n - m_controller" Controller : "use"
 PlayingScreen o--> "1\n - m_controller" Controller : "use"
 EndScreen o--> "1\n - m_controller" Controller : "use"
 
-PlayingScreen ..|> GameObserver
-PlayingScreen ..|> BoardObserver
-PlayingScreen ..|> PawnObserver
-PlayingScreen o--> "1\n - m_game" Game : "consult"
+PlayingScreen *--> "1\n - m_boardPnl" BoardPanel
+
+BoardPanel ..|> GameObserver
+BoardPanel ..|> BoardObserver
+BoardPanel ..|> PawnObserver
+BoardPanel o--> "1\n - m_controller" Controller : "use"
+BoardPanel o--> "1\n - m_game" Game : "consult"
 EndScreen o--> "1\n - m_game" Game : "consult"
 
 ' --- controller ---

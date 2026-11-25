@@ -111,7 +111,12 @@ public class Board {
     }
 
     public List<Wall> getWalls() {
-        // We return a non-editable copy of the original list to preserve the strong encapsulation
-        return List.copyOf(m_walls);
+        // We return a copy of the list, which contains copies of the walls,
+        // so that the caller can never reach the board's real walls
+        List<Wall> copy = new ArrayList<>();
+        for (Wall wall : m_walls) {
+            copy.add(new Wall(wall));
+        }
+        return copy;
     }
 }

@@ -5,11 +5,16 @@ import model.Position;
 
 public class ClassicPawn extends Pawn{
 
+    private int m_remainingWalls;
+    private int m_placedWalls;
+
     public ClassicPawn(Position startPosition, Location startLocation, int nbWalls) {
         super(startPosition, startLocation);
+        m_remainingWalls = nbWalls;
+        m_placedWalls = 0;
     }
 
     public int getRemainingWalls() {
-        return 0;
+        return m_remainingWalls;
     }
 }

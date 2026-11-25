@@ -11,9 +11,14 @@ class Main
 
 package view {
     class MainWindow extends javax.swing.JFrame {
-        + <<create>> MainWindow(app : AppModel, controller : Controller)
+        + <<create>> MainWindow(controller : Controller)
+        + setGame(game : Game)
         + updateStep(step : Step)
+        + updateCurrentPawn()
+        + updateGumEaten()
+        + updateLifeLost()
         - showScreen(screen : JPanel)
+        + showConfigScreen()
     }
     class ConfigScreen extends javax.swing.JPanel {
         - {static} BUTTON_SIZE : Dimension
@@ -60,7 +65,7 @@ package view {
         + updateWallPlaced(wall : Wall)
         + updatePawnMoved()
         + updateCurrentPawn()
-        + updateGameOver()
+        + updateStep(step : Step)
         + updateGumEaten()
         + updateLifeLost()
     }
@@ -72,34 +77,19 @@ package view {
 package controller {
     class Controller
     {
-        + <<create>> Controller(app : AppModel)
+        + <<create>> Controller()
+        + setWindow(window : MainWindow)
         + classicCreation(nbPlayer : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
         + pacManCreation(gridSize : Integer)
         + movePawn(target : Position)
         + placeWall(wall : Wall)
         + restart()
-        + updateGameOver()
-        + updateCurrentPawn()
-        + updateGumEaten()
-        + updateLifeLost()
     }
 }
 
 package model {
 
-    class AppModel {
-        + <<create>> AppModel()
-        + addObserver(e : AppObserver)
-        + setStep(step : Step)
-        - notifyObserversStep()
-        + setGame(game : Game)
-        + getGame() : Game
-    }
-    interface AppObserver <<interface>> {
-        + updateStep(step : Step)
-    }
     enum Step {
-        CONFIG
         PLACEMENT
         PLAYING
         END
@@ -119,13 +109,14 @@ package model {
         + endTurn()
         # isOccupied(pos : Position) : boolean
         # setWinner(pawnIndex : int)
+        + setStep(step : Step)
+        - notifyObserversStep()
         # {abstract} verifyGameOver()
         # {abstract} isValidMove(pawn : Pawn, target : Position) : boolean
         # {abstract} canPlaceWall(pawn : Pawn, wall : Wall) : boolean
         + addObserver(e : GameObserver)
         + addBoardObserver(o : BoardObserver)
         + addPawnObserver(o : PawnObserver)
-        - notifyGameOver()
         - notifyCurrentPawn()
         # notifyGumEaten()
         # notifyLifeLost()
@@ -190,8 +181,8 @@ package model {
 
     interface GameObserver <<interface>>
     {
-        + updateGameOver()
         + updateCurrentPawn()
+        + updateStep(step : Step)
         + updateGumEaten()
         + updateLifeLost()
     }
@@ -295,13 +286,12 @@ package model {
 }
 
 ' --- Main ---
-Main ..> AppModel : "create"
 Main ..> Controller : "create"
 Main ..> MainWindow : "create"
 
 ' --- view ---
-MainWindow ..|> AppObserver
-MainWindow o--> "1\n - m_app" AppModel : "consult"
+MainWindow ..|> GameObserver
+MainWindow o--> "1\n - m_game" Game : "consult"
 MainWindow *--> "1\n - m_configScreen" ConfigScreen
 MainWindow *--> "1\n - m_placementScreen" PlacementScreen
 MainWindow *--> "1\n - m_playingScreen" PlayingScreen
@@ -322,20 +312,17 @@ BoardPanel o--> "1\n - m_game" Game : "consult"
 EndScreen o--> "1\n - m_game" Game : "consult"
 
 ' --- controller ---
-Controller ..|> GameObserver
-Controller o--> "1\n - m_app" AppModel : "modify"
-Controller o--> "0..1\n - m_game" Game : "modify"
+Controller o--> "1\n - m_window" MainWindow : "use"
+Controller o--> "1\n - m_game" Game : "modify"
 Controller *--> "1\n - m_factory" GameFactory : "use"
 
 ' --- model ---
-AppModel o--> "*\n - m_observers" AppObserver : < observe
-AppModel o--> "1\n - m_currentStep" Step : "current step"
-AppModel o--> "0..1\n - m_game" Game : "current game"
 
 GameFactory ..> ClassicGame : "create"
 GameFactory ..> PacManGame : "create"
 
 Game o--> "*\n - m_observers" GameObserver : < observe
+Game o--> "1\n - m_currentStep" Step : "current step"
 Game *--> "1\n - m_board" Board : "is played on"
 Game *--> "2..5\n - m_pawns" Pawn : "is played by"
 Game *--> "0..1\n - m_bot" Bot : "share game state"

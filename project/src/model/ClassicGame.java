@@ -12,6 +12,18 @@ public class ClassicGame extends Game {
     public ClassicGame(Integer nbPlayers, Integer gridSize, Integer nbWalls, Boolean againstBot){
         super(gridSize);
         m_nbPlayers = nbPlayers;
+        int last = gridSize - 1;
+        int middle = gridSize / 2;
+
+        // Each pawn starts in the middle of its side, and must reach the opposite side
+        addPawn(new ClassicPawn(new Position(0, middle), Location.TOP, nbWalls));
+        if (nbPlayers == 4) {
+            addPawn(new ClassicPawn(new Position(middle, 0), Location.LEFT, nbWalls));
+        }
+        addPawn(new ClassicPawn(new Position(last, middle), Location.BOTTOM, nbWalls));
+        if (nbPlayers == 4) {
+            addPawn(new ClassicPawn(new Position(middle, last), Location.RIGHT, nbWalls));
+        }
     }
 
     protected void verifyGameOver() {
@@ -40,7 +52,7 @@ public class ClassicGame extends Game {
 
     protected boolean canPlaceWall(Pawn pawn, Wall wall) {
         // The player must still have walls
-        if (((ClassicPawn) pawn).getRemainingWalls() == 0) {
+        if (((ClassicPawn)pawn).getRemainingWalls() == 0) {
             return false;
         }
         // The wall must be inside the grid, without overlapping or crossing another wall

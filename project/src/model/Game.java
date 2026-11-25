@@ -13,6 +13,7 @@ public abstract class Game {
     private ArrayList<Pawn> m_pawns;
     private int m_currentPawnIndex;
     private int m_winnerIndex;
+    private Step m_currentStep;
     private boolean m_over;
 
     protected Game(Integer gridSize) {
@@ -20,11 +21,6 @@ public abstract class Game {
         m_board = new Board(gridSize);
         m_pawns = new ArrayList<>();
         m_currentPawnIndex = 0;
-        // We add classic pawns to the list for tests
-        m_pawns.add(new ClassicPawn(new Position(0, gridSize/2), Location.TOP, 10));
-        m_pawns.add(new ClassicPawn(new Position(gridSize - 1, gridSize/2), Location.BOTTOM, 10));
-        m_pawns.add(new ClassicPawn(new Position(gridSize/2, 0), Location.RIGHT, 10));
-        m_pawns.add(new ClassicPawn(new Position(gridSize/2, gridSize - 1), Location.LEFT, 10));
         m_over = false;
         m_winnerIndex = -1;
         // We add walls in the board for the test
@@ -63,7 +59,7 @@ public abstract class Game {
         // Different for each game mode
         verifyGameOver();
         if (m_over) {
-            notifyGameOver();
+            setStep(Step.END);
         } else {
             m_currentPawnIndex = (m_currentPawnIndex + 1) % m_pawns.size();
             notifyCurrentPawn();
@@ -84,6 +80,20 @@ public abstract class Game {
         m_winnerIndex = pawnIndex;
     }
 
+    public void setStep(Step step)
+    {
+        m_currentStep = step;
+        notifyObserversStep();
+    }
+
+    private void notifyObserversStep()
+    {
+        // We loop over a copy : an observer may subscribe while being notified
+        for (GameObserver o : new ArrayList<>(m_observers)) {
+            o.updateStep(m_currentStep);
+        }
+    }
+
     // Methods that are different for each game mode
     protected abstract void verifyGameOver();
     protected abstract boolean isValidMove(Pawn pawn, Position target);
@@ -101,12 +111,6 @@ public abstract class Game {
     public void addPawnObserver(PawnObserver o) {
         for (Pawn pawn : m_pawns) {
             pawn.addObserver(o);
-        }
-    }
-
-    private void notifyGameOver() {
-        for (GameObserver o : m_observers) {
-            o.updateGameOver();
         }
     }
 

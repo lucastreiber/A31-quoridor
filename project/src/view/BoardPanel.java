@@ -44,13 +44,31 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         int col = (x - MARGIN) / step;
         int row = (y - MARGIN) / step;
 
-        // The click is in the space between two tiles, not on a tile
-        boolean inGap = (x - MARGIN) % step >= CELL || (y - MARGIN) % step >= CELL;
+        // Is the click in the space to the right of a tile, or below a tile ?
+        boolean inGapX = (x - MARGIN) % step >= CELL;
+        boolean inGapY = (y - MARGIN) % step >= CELL;
 
-        int n = m_game.getBoardSize();
-        if (row < n && col < n && !inGap) {
-            m_controller.movePawn(new Position(row, col));
+        int last = m_game.getBoardSize() - 1;
+        if (row > last || col > last) {
+            // outside the board
+            return;
         }
+
+        if (!inGapX && !inGapY) {
+            // On a tile : move the pawn
+            m_controller.movePawn(new Position(row, col));
+        } else if (inGapY && !inGapX && row < last) {
+            // Below a tile : horizontal wall under (row, col) and (row, col + 1)
+            // On the last column, the wall is shifted left so that it stays on the board
+            int wallCol = Math.min(col, last - 1);
+            m_controller.placeWall(new Wall(new Position(row, wallCol), Orientation.HORIZONTAL));
+        } else if (inGapX && !inGapY && col < last) {
+            // To the right of a tile : vertical wall next to (row, col) and (row + 1, col)
+            // On the last row, the wall is shifted up so that it stays on the board
+            int wallRow = Math.min(row, last - 1);
+            m_controller.placeWall(new Wall(new Position(wallRow, col), Orientation.VERTICAL));
+        }
+        // On an intersection (inGapX and inGapY) : we don't know the orientation, nothing happens
     }
 
     // This method is called by MainWindow when the game starts
@@ -126,5 +144,5 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
     public void updateWallPlaced(Wall wall) { repaint(); }
     public void updatePawnMoved() { repaint(); }
     public void updateCurrentPawn() { repaint(); }
-    public void updateGameOver() { repaint(); }
+    public void updateStep(Step step) {}
 }

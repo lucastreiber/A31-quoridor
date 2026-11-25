@@ -1,51 +1,50 @@
 package controller;
 
 import model.*;
+import view.MainWindow;
 
-public class Controller implements GameObserver {
+import java.util.ArrayList;
+import java.util.List;
 
-    private AppModel m_app;
+public class Controller {
+
     private Game m_game;
     private GameFactory m_factory;
+    private MainWindow m_window;
 
-    public Controller(AppModel app) {
-        m_app = app;
+    public Controller() {
         m_factory = new GameFactory();
+    }
+
+    public void setWindow(MainWindow window) {
+        m_window = window;
     }
 
     public void classicCreation(Integer nbPlayer, Integer gridSize, Integer nbWalls, Boolean againstBot)
     {
         m_game = m_factory.createClassic(nbPlayer, gridSize, nbWalls, againstBot);
-        m_game.addObserver(this);
-        m_app.setGame(m_game);
-        m_app.setStep(Step.PLAYING);
+        m_window.setGame(m_game);
+        m_game.addObserver(m_window);
+        m_game.setStep(Step.PLAYING);
     }
 
     public void pacManCreation(Integer gridSize)
     {
         m_game = m_factory.createPacMan(gridSize);
-        m_game.addObserver(this);
-        m_app.setGame(m_game);
-        m_app.setStep(Step.PLACEMENT);
+        m_window.setGame(m_game);
+        m_game.addObserver(m_window);
+        m_game.setStep(Step.PLACEMENT);
     }
 
     public void movePawn(Position target) {
-        m_app.getGame().movePawn(target);
+        m_game.movePawn(target);
     }
 
     public void placeWall(Wall wall) {
-        m_app.getGame().placeWall(wall);
+        m_game.placeWall(wall);
     }
 
     public void restart() {
-        m_app.setStep(Step.CONFIG);
+        m_window.showConfigScreen();
     }
-
-    @Override
-    public void updateGameOver() {
-        m_app.setStep(Step.END);
-    }
-
-    @Override
-    public void updateCurrentPawn(){}
 }

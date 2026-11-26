@@ -35,7 +35,8 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         });
     }
 
-    // This method converts the click (in pixels) into a tile, then asks the controller to move the pawn
+    // This method converts the click (in pixels) into a tile or a wall space,
+    // then asks the controller to move the pawn or to place a wall
     private void handleClick(int x, int y) {
         if (m_game == null || x < MARGIN || y < MARGIN) {
             return;
@@ -57,12 +58,12 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         if (!inGapX && !inGapY) {
             // On a tile : move the pawn
             m_controller.movePawn(new Position(row, col));
-        } else if (inGapY && !inGapX && row < last) {
+        } else if (inGapY && !inGapX) {
             // Below a tile : horizontal wall under (row, col) and (row, col + 1)
             // On the last column, the wall is shifted left so that it stays on the board
             int wallCol = Math.min(col, last - 1);
             m_controller.placeWall(new Wall(new Position(row, wallCol), Orientation.HORIZONTAL));
-        } else if (inGapX && !inGapY && col < last) {
+        } else if (inGapX && !inGapY) {
             // To the right of a tile : vertical wall next to (row, col) and (row + 1, col)
             // On the last row, the wall is shifted up so that it stays on the board
             int wallRow = Math.min(row, last - 1);

@@ -197,6 +197,7 @@ package model {
         + isValidWall(wall : Wall) : boolean
         + hasPathToRow(start : Position, targetRow : int, testWall : Wall) : boolean
         + hasPathToCol(start : Position, targetCol : int, testWall : Wall) : boolean
+        - setWallSpaces(wall : Wall, value : boolean)
         + addObserver(e : BoardObserver)
         - notifyWallPlaced(wall : Wall)
         + getSize() : Integer
@@ -209,6 +210,8 @@ package model {
         + <<create>> Wall(pos : Position, ori : Orientation)
         + <<create>> Wall(other : Wall)
         + getPosition() : Position
+        + getRow() : int
+        + getCol() : int
         + getOrientation() : Orientation
     }
     class Position <<final>> {

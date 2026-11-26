@@ -53,15 +53,18 @@ public class ClassicGame extends Game {
     protected boolean canPlaceWall(Pawn pawn, Wall wall) {
         // The player must still have walls
         if (((ClassicPawn)pawn).getRemainingWalls() == 0) {
+            System.out.println("Le pion n'a plus de mur !");
             return false;
         }
         // The wall must be inside the grid, without overlapping or crossing another wall
         if (!isValidWall(wall)) {
+            System.out.println("Le placement n'est pas valide !");
             return false;
         }
         // Every pawn must still be able to reach its goal with this new wall
         for (int i = 0; i < getNbPawns(); i++) {
             if (!hasPathToGoal(i, wall)) {
+                System.out.println("Impossible d'empêcher un pion d'atteindre son but !");
                 return false;
             }
         }
@@ -80,7 +83,20 @@ public class ClassicGame extends Game {
     }
 
     private boolean hasPathToGoal(int pawnIndex, Wall testWall) {
-        return true;
-        //TODO
+        Position startPos = getPawnPosition(pawnIndex);
+        Location startLoc = getPawnStartLocation(pawnIndex);
+        int last = getBoardSize() - 1;
+        switch (startLoc) {
+            case TOP:
+                return hasPathToRow(startPos, last, testWall);
+            case BOTTOM:
+                return hasPathToRow(startPos, 0, testWall);
+            case LEFT:
+                return hasPathToCol(startPos, last, testWall);
+            case RIGHT:
+                return hasPathToCol(startPos, 0, testWall);
+            default:
+                return false;
+        }
     }
 }

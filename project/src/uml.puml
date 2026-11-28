@@ -58,12 +58,15 @@ package view {
         - {static} PAWN_COLORS : Color[]
         + <<create>> BoardPanel(controller : Controller)
         - handleClick(x : int, y : int)
+        - wallAt(x : int, y : int) : Wall
+        - drawWall(g : Graphics, wall : Wall)
         + setGame(game : Game)
         # paintComponent(g : Graphics)
         - x(col : int) : int
         - y(row : int) : int
         + updateWallPlaced(wall : Wall)
         + updatePawnMoved()
+        + updatePawnStats()
         + updateCurrentPawn()
         + updateStep(step : Step)
         + updateGumEaten()
@@ -150,10 +153,13 @@ package model {
         - m_nbPlayers : Integer
         + <<create>> ClassicGame(nbPlayers : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
         # verifyGameOver()
-        # isValidMove(pawn : Pawn, pos : Position) : boolean
+        # isValidMove(pawn : Pawn, target : Position) : boolean
+        + getPossibleMoves(current : Position) : ArrayList<Position>
+        + canReach(from : Position, to : Position) : boolean
         # canPlaceWall(pawn : Pawn, wall : Wall) : boolean
-        - hasReachedGoal(pos : Position, start : Location) : boolean
-        - hasPathToGoal(pawnIndex : int, testWall : Wall) : boolean
+        + hasReachedGoal(pos : Position, start : Location) : boolean
+        + hasPathToGoal(pawnIndex : int, testWall : Wall) : boolean
+        # afterWallPlaced(pawn : Pawn)
     }
     class PacManGame extends Game
     {
@@ -219,7 +225,7 @@ package model {
         - m_col : int {readOnly}
         + <<create>> Position(row : int, col : int)
         + <<create>> Position(other : Position)
-        + isEquals(other : Position) : boolean
+        + equals(o : Object) : boolean
         + isNeighbour(target : Position) : boolean
         + getRow() : int
         + getCol() : int
@@ -247,6 +253,7 @@ package model {
             + getNbMoves() : int
             + addObserver(e : PawnObserver)
             - notifyPawnMoved()
+            # notifyPawnStats()
         }
         class ClassicPawn extends Pawn {
             - m_remainingWalls : int
@@ -270,6 +277,7 @@ package model {
         }
         interface PawnObserver <<interface>> {
             + updatePawnMoved()
+            + updatePawnStats()
         }
     }
 
@@ -312,6 +320,7 @@ BoardPanel ..|> BoardObserver
 BoardPanel ..|> PawnObserver
 BoardPanel o--> "1\n - m_controller" Controller : "use"
 BoardPanel o--> "1\n - m_game" Game : "consult"
+BoardPanel *--> "0..1\n - m_hoverWall" Wall : "preview"
 EndScreen o--> "1\n - m_game" Game : "consult"
 
 ' --- controller ---

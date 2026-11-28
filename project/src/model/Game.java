@@ -52,6 +52,8 @@ public abstract class Game {
             return;
         }
         m_board.addWall(wall);
+        // Different for each game mode : what happens once the wall is placed
+        afterWallPlaced(pawn);
         endTurn();
     }
 
@@ -68,7 +70,7 @@ public abstract class Game {
 
     protected boolean isOccupied(Position pos) {
         for (Pawn p : m_pawns) {
-            if (p.getPosition().isEquals(pos)) {
+            if (p.getPosition().equals(pos)) {
                 return true;
             }
         }
@@ -119,6 +121,8 @@ public abstract class Game {
             o.updateCurrentPawn();
         }
     }
+
+    protected void afterWallPlaced(Pawn pawn) { }
 
     protected boolean isInside(Position pos) {return m_board.isInside(pos);}
 

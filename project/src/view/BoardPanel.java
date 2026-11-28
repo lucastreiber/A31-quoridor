@@ -11,6 +11,8 @@ import java.awt.event.MouseEvent;
 
 public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, GameObserver {
 
+    // The wall under the mouse, highlighted in yellow (null if none)
+    private Wall m_hoverWall;
     // Size of a tile
     private static final int CELL = 50;
     // Space between two tiles, where the walls are drawn
@@ -20,23 +22,39 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
     // One colour per player
     private static final Color[] PAWN_COLORS = {Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW};
 
+
     private Game m_game;
     private Controller m_controller;
 
     public BoardPanel(Controller controller) {
         m_controller = controller;
 
-        // We listen to the clicks on the board
         addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 handleClick(e.getX(), e.getY());
             }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                m_hoverWall = null;
+                repaint();
+            }
+        });
+
+        addMouseMotionListener(new MouseAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                m_hoverWall = wallAt(e.getX(), e.getY());
+                repaint();
+            }
         });
     }
 
-    // This method converts the click (in pixels) into a tile or a wall space,
-    // then asks the controller to move the pawn or to place a wall
+    // Called when the user clicks on the board.
+    // Converts the click (in pixels) into an action :
+    // - on a tile : asks the controller to move the current pawn to this tile
+    // - in a space between two tiles : asks the controller to place the wall computed by wallAt()
     private void handleClick(int x, int y) {
         if (m_game == null || x < MARGIN || y < MARGIN) {
             return;
@@ -44,32 +62,65 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         int step = CELL + GAP;
         int col = (x - MARGIN) / step;
         int row = (y - MARGIN) / step;
-
-        // Is the click in the space to the right of a tile, or below a tile ?
-        boolean inGapX = (x - MARGIN) % step >= CELL;
-        boolean inGapY = (y - MARGIN) % step >= CELL;
-
         int last = m_game.getBoardSize() - 1;
         if (row > last || col > last) {
-            // outside the board
             return;
         }
 
-        if (!inGapX && !inGapY) {
-            // On a tile : move the pawn
+        boolean onTile = (x - MARGIN) % step < CELL && (y - MARGIN) % step < CELL;
+        if (onTile) {
             m_controller.movePawn(new Position(row, col));
-        } else if (inGapY && !inGapX) {
+        } else {
+            Wall wall = wallAt(x, y);
+            if (wall != null) {
+                m_controller.placeWall(wall);
+            }
+        }
+    }
+
+    // Converts a mouse position into the wall that would be placed there,
+    // or null if the mouse is not in a space between two tiles
+    private Wall wallAt(int x, int y) {
+        if (m_game == null || x < MARGIN || y < MARGIN) {
+            return null;
+        }
+        int step = CELL + GAP;
+        int col = (x - MARGIN) / step;
+        int row = (y - MARGIN) / step;
+        int last = m_game.getBoardSize() - 1;
+        if (row > last || col > last) {
+            return null;
+        }
+
+        // Is the mouse in the space to the right of a tile, or below a tile ?
+        boolean inGapX = (x - MARGIN) % step >= CELL;
+        boolean inGapY = (y - MARGIN) % step >= CELL;
+
+        if (inGapY && !inGapX) {
             // Below a tile : horizontal wall under (row, col) and (row, col + 1)
             // On the last column, the wall is shifted left so that it stays on the board
             int wallCol = Math.min(col, last - 1);
-            m_controller.placeWall(new Wall(new Position(row, wallCol), Orientation.HORIZONTAL));
-        } else if (inGapX && !inGapY) {
+            return new Wall(new Position(row, wallCol), Orientation.HORIZONTAL);
+        }
+        if (inGapX && !inGapY) {
             // To the right of a tile : vertical wall next to (row, col) and (row + 1, col)
             // On the last row, the wall is shifted up so that it stays on the board
             int wallRow = Math.min(row, last - 1);
-            m_controller.placeWall(new Wall(new Position(wallRow, col), Orientation.VERTICAL));
+            return new Wall(new Position(wallRow, col), Orientation.VERTICAL);
         }
-        // On an intersection (inGapX and inGapY) : we don't know the orientation, nothing happens
+        // On a tile or on an intersection : no wall
+        return null;
+    }
+
+    private void drawWall(Graphics g, Wall wall) {
+        Position p = wall.getPosition();
+        if (wall.getOrientation() == Orientation.HORIZONTAL) {
+            // below the tiles (row, col) and (row, col + 1)
+            g.fillRect(x(p.getCol()), y(p.getRow()) + CELL, 2 * CELL + GAP, GAP);
+        } else {
+            // to the right of the tiles (row, col) and (row + 1, col)
+            g.fillRect(x(p.getCol()) + CELL, y(p.getRow()), GAP, 2 * CELL + GAP);
+        }
     }
 
     // This method is called by MainWindow when the game starts
@@ -105,14 +156,13 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         // We draw the walls
         g.setColor(new Color(64, 50, 13));
         for (Wall wall : m_game.getWalls()) {
-            Position p = wall.getPosition();
-            if (wall.getOrientation() == Orientation.HORIZONTAL) {
-                // Below the tiles (row, col) and (row, col + 1)
-                g.fillRect(x(p.getCol()), y(p.getRow()) + CELL, 2 * CELL + GAP, GAP);
-            } else {
-                // To the right of the tiles (row, col) and (row + 1, col)
-                g.fillRect(x(p.getCol()) + CELL, y(p.getRow()), GAP, 2 * CELL + GAP);
-            }
+            drawWall(g, wall);
+        }
+
+        // Preview of the wall under the mouse
+        if (m_hoverWall != null) {
+            g.setColor(new Color(255, 220, 0, 160));
+            drawWall(g, m_hoverWall);
         }
 
         // We draw the pawns
@@ -144,6 +194,7 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
     // These methods are for notifications receipt : we just repaint the board
     public void updateWallPlaced(Wall wall) { repaint(); }
     public void updatePawnMoved() { repaint(); }
+    public void updatePawnStats() { repaint(); }
     public void updateCurrentPawn() { repaint(); }
     public void updateStep(Step step) {}
 }

@@ -17,4 +17,10 @@ public class ClassicPawn extends Pawn{
     public int getRemainingWalls() {
         return m_remainingWalls;
     }
+
+    public void useWall() {
+        m_remainingWalls --;
+        m_placedWalls ++;
+        notifyPawnStats();
+    }
 }

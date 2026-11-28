@@ -48,4 +48,12 @@ public abstract class Pawn {
             o.updatePawnMoved();
         }
     }
+
+    protected void notifyPawnStats() {
+        for (PawnObserver o : m_observers) {
+            o.updatePawnStats();
+        }
+    }
+
+
 }

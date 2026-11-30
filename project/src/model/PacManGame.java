@@ -12,6 +12,7 @@ public class PacManGame extends Game {
     private ArrayList<SuperPacGum> m_listSuperPacGum;
     private PacManPawn m_pacManPawn;
     private Turn m_turn;
+    private boolean m_pacGumEat;
 
     public PacManGame(Integer gridSize){
         super(gridSize);
@@ -21,6 +22,7 @@ public class PacManGame extends Game {
         m_listSuperPacGum.add(new SuperPacGum(new Position(super.getBoardSize()-2,1)));
         m_listSuperPacGum.add(new SuperPacGum(new Position(super.getBoardSize()-2, super.getBoardSize()-2)));
         m_turn = Turn.PACMAN;
+        m_pacGumEat = false;
     }
 
     protected void verifyGameOver() {
@@ -31,13 +33,29 @@ public class PacManGame extends Game {
         }
     }
 
-    protected boolean isValidMove(Pawn pawn, Position pos) {
+    //Pas fini il faut encore voir s'il y a des murs sur le chemin
+    protected boolean isValidMove(Pawn pawn, Position newPos) {
+        Position currentPos = pawn.getPosition();
+        int distanceMovable = 2;
         if(m_turn == Turn.GHOST){
-
+            Position pacmanPos = m_pacManPawn.getPosition();
+            if(!super.m_board.lineOfSight(pacmanPos, currentPos)){
+                distanceMovable = 1;
+            }
+            if(newPos.getDistance(currentPos) > distanceMovable){
+                return false;
+            }
         }else if(m_turn == Turn.PACMAN){
-
+            if(m_pacGumEat){
+                distanceMovable = 3;
+            }
+            if(newPos.getDistance(currentPos) > distanceMovable){
+                return false;
+            }
         }
+        return true;
     }
+
 
     protected boolean canPlaceWall(Pawn pawn, Wall wall) {
         return false;

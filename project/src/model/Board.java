@@ -1,7 +1,5 @@
 package model;
 
-import model.pawn.Pawn;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,6 +30,13 @@ public class Board {
         m_gridSize = gridSize;
         m_walls = new ArrayList<>();
         m_wallGrid = new boolean[2 * gridSize - 1][2 * gridSize - 1];
+    }
+
+    public Board(Board other){
+        m_observers = other.m_observers;
+        m_gridSize = other.m_gridSize;
+        m_walls = other.m_walls;
+        m_wallGrid = other.m_wallGrid;
     }
 
     public void addWall(Wall wall) {
@@ -118,5 +123,25 @@ public class Board {
             copy.add(new Wall(wall));
         }
         return copy;
+    }
+
+    public boolean lineOfSight(Position pacman, Position ghost){
+        Orientation o;
+        if(pacman.isOnTheSameRow(ghost)) {
+            o = HORIZONTAL;
+        } else if (pacman.isOnTheSameCol(ghost)) {
+            o = VERTICAL;
+        }else{
+            return false;
+        }
+
+        for(int i = 0; i < m_gridSize - 1; i += 2){
+            if(o == HORIZONTAL && m_wallGrid[pacman.getRow()][i]){
+                return false;
+            }else if(m_wallGrid[i][pacman.getCol()]){
+                return false;
+            }
+        }
+        return true;
     }
 }

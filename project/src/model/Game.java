@@ -9,7 +9,7 @@ import java.util.ArrayList;
 public abstract class Game {
 
     private ArrayList<GameObserver> m_observers;
-    private Board m_board;
+    protected Board m_board;
     private ArrayList<Pawn> m_pawns;
     private int m_currentPawnIndex;
     private int m_winnerIndex;
@@ -174,5 +174,7 @@ public abstract class Game {
 
     public List<Wall> getWalls() {return m_board.getWalls();}
 
+    public Board getBoard(){
 
+    }
 }

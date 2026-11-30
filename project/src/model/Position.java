@@ -27,6 +27,20 @@ public final class Position {
         return sameRow || sameCol;
     }
 
+    public boolean isOnTheSameRow(Position other){
+        return this.getRow() == other.getRow();
+    }
+
+    public boolean isOnTheSameCol(Position other){
+        return this.getCol() == other.getCol();
+    }
+
+    public double getDistance(Position other){
+        double a_sq = (this.m_col - other.m_col) * (this.m_col - other.m_col);
+        double b_sq = (this.m_row - other.m_row) * (this.m_row - other.m_row);
+        return Math.sqrt(a_sq + b_sq);
+    }
+
     public int getRow() {
         return m_row;
     }

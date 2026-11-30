@@ -4,6 +4,7 @@ import controller.Controller;
 import model.*;
 
 import javax.swing.*;
+import java.awt.*;
 
 public class MainWindow extends JFrame implements GameObserver {
     private Game m_game;
@@ -14,6 +15,10 @@ public class MainWindow extends JFrame implements GameObserver {
 
     public MainWindow(Controller controller){
         super("Quoridor");
+        setSize(850, 700);
+        setMinimumSize(new Dimension(850, 700));
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
         m_configScreen = new ConfigScreen(controller);
         m_placementScreen = new PlacementScreen(controller);
         m_playingScreen = new PlayingScreen(controller);
@@ -34,7 +39,7 @@ public class MainWindow extends JFrame implements GameObserver {
                 showScreen(m_playingScreen);
             }
             case END -> {
-                //m_endScreen.setGame(m_app.getGame());
+                m_endScreen.setGame(m_game);
                 showScreen(m_endScreen);
             }
         }
@@ -45,13 +50,13 @@ public class MainWindow extends JFrame implements GameObserver {
 
     private void showScreen(JPanel screen) {
         setContentPane(screen);
-        pack();
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setVisible(true);
     }
 
     public void showConfigScreen() {
+        m_configScreen.reset();
         showScreen(m_configScreen);
     }
 }

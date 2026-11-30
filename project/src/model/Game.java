@@ -23,9 +23,6 @@ public abstract class Game {
         m_currentPawnIndex = 0;
         m_over = false;
         m_winnerIndex = -1;
-        // We add walls in the board for the test
-        m_board.addWall(new Wall(new Position(0, 3), Orientation.HORIZONTAL));
-        m_board.addWall(new Wall(new Position(6, 4), Orientation.VERTICAL));
     }
 
     // Called by the controller when the user clicks a cell (or by the bot)
@@ -167,6 +164,19 @@ public abstract class Game {
         // We return a copy of the original Position to preserve the strong encapsulation
         return new Position(m_pawns.get(index).getPosition());
     }
+
+    public int getRemainingWalls(int index) {
+        return m_pawns.get(index).getRemainingWalls();
+    }
+
+    public int getPlacedWalls(int index) {
+        return m_pawns.get(index).getPlacedWalls();
+    }
+
+    public int getNbMoves(int index) {
+        return m_pawns.get(index).getNbMoves();
+    }
+
 
     public int getCurrentPawnIndex() {
         return m_currentPawnIndex;

@@ -47,4 +47,6 @@ public class Controller {
     public void restart() {
         m_window.showConfigScreen();
     }
+
+    public void quit() { System.exit(0); }
 }

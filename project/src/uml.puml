@@ -21,8 +21,8 @@ package view {
         + showConfigScreen()
     }
     class ConfigScreen extends javax.swing.JPanel {
-        - {static} BUTTON_SIZE : Dimension
-        - {static} DEFAULT_COLOR : Color
+        # {static} BUTTON_SIZE : Dimension
+        # {static} DEFAULT_COLOR : Color
         - {static} SELECTED_COLOR : Color
         - m_contentPnl : JPanel
         - m_modePnl : JPanel
@@ -38,24 +38,35 @@ package view {
         - initClassicSettings() : JPanel
         - initPacManSettings() : JPanel
         - fillContent(newPanel : JPanel)
-        + customizeButtons(myList : JButton[])
+        - customizeButtons(myList : JButton[])
         - highlight(selected : JButton, group : JButton[])
         - updatePlayButton()
         - setButtonEnabled(btn : JButton, enabled : boolean)
+        + reset()
     }
     class PlacementScreen extends javax.swing.JPanel {
         + <<create>> PlacementScreen(controller : Controller)
     }
     class PlayingScreen extends javax.swing.JPanel {
-        - m_infoPnl : JPanel
         + <<create>> PlayingScreen(controller : Controller)
         + setGame(game : Game)
     }
+    class InfoPanel extends javax.swing.JPanel {
+        - m_nameLabels : JLabel[]
+        - m_remainingWallsLabels : JLabel[]
+        - m_placedWallsLabels : JLabel[]
+        - m_movesLabels : JLabel[]
+        + <<create>> InfoPanel()
+        + setGame(game : Game)
+        - refresh()
+        + updatePawnMoved()
+        + updatePawnStats()
+    }
     class BoardPanel extends javax.swing.JPanel {
-        - {static} CELL : int
+        - m_tileSize : int
         - {static} GAP : int
         - {static} MARGIN : int
-        - {static} PAWN_COLORS : Color[]
+        # {static} PAWN_COLORS : Color[]
         + <<create>> BoardPanel(controller : Controller)
         - handleClick(x : int, y : int)
         - wallAt(x : int, y : int) : Wall
@@ -73,7 +84,10 @@ package view {
         + updateLifeLost()
     }
     class EndScreen extends javax.swing.JPanel {
+        - m_winnerLbl : JLabel
         + <<create>> EndScreen(controller : Controller)
+        + customizeButtons(myList : JButton[])
+        + setGame(game : Game)
     }
 }
 
@@ -87,6 +101,7 @@ package controller {
         + movePawn(target : Position)
         + placeWall(wall : Wall)
         + restart()
+        + quit()
     }
 }
 
@@ -251,6 +266,8 @@ package model {
             + getPosition() : Position
             + getStartLocation() : Location
             + getNbMoves() : int
+            + getRemainingWalls() : int
+            + getPlacedWalls() : int
             + addObserver(e : PawnObserver)
             - notifyPawnMoved()
             # notifyPawnStats()
@@ -310,10 +327,14 @@ MainWindow *--> "1\n - m_endScreen" EndScreen
 
 ConfigScreen o--> "1\n - m_controller" Controller : "use"
 PlacementScreen o--> "1\n - m_controller" Controller : "use"
-PlayingScreen o--> "1\n - m_controller" Controller : "use"
 EndScreen o--> "1\n - m_controller" Controller : "use"
 
 PlayingScreen *--> "1\n - m_boardPnl" BoardPanel
+PlayingScreen *--> "1\n - m_infoPnl" InfoPanel
+
+InfoPanel ..|> PawnObserver
+InfoPanel o--> "1\n - m_game" Game : "consult"
+InfoPanel ..> BoardPanel : "use"
 
 BoardPanel ..|> GameObserver
 BoardPanel ..|> BoardObserver
@@ -321,7 +342,9 @@ BoardPanel ..|> PawnObserver
 BoardPanel o--> "1\n - m_controller" Controller : "use"
 BoardPanel o--> "1\n - m_game" Game : "consult"
 BoardPanel *--> "0..1\n - m_hoverWall" Wall : "preview"
-EndScreen o--> "1\n - m_game" Game : "consult"
+EndScreen ..> Game : "use"
+EndScreen ..> BoardPanel : "use"
+EndScreen ..> ConfigScreen : "use"
 
 ' --- controller ---
 Controller o--> "1\n - m_window" MainWindow : "use"

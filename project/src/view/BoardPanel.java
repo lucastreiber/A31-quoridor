@@ -14,13 +14,13 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
     // The wall under the mouse, highlighted in yellow (null if none)
     private Wall m_hoverWall;
     // Size of a tile
-    private static final int CELL = 50;
+    private int m_tileSize;
     // Space between two tiles, where the walls are drawn
     private static final int GAP = 10;
     // Margin top
     private static final int MARGIN = 50;
     // One colour per player
-    private static final Color[] PAWN_COLORS = {Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW};
+    protected static final Color[] PAWN_COLORS = {Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW};
 
 
     private Game m_game;
@@ -59,7 +59,7 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         if (m_game == null || x < MARGIN || y < MARGIN) {
             return;
         }
-        int step = CELL + GAP;
+        int step = m_tileSize + GAP;
         int col = (x - MARGIN) / step;
         int row = (y - MARGIN) / step;
         int last = m_game.getBoardSize() - 1;
@@ -67,7 +67,7 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
             return;
         }
 
-        boolean onTile = (x - MARGIN) % step < CELL && (y - MARGIN) % step < CELL;
+        boolean onTile = (x - MARGIN) % step < m_tileSize && (y - MARGIN) % step < m_tileSize;
         if (onTile) {
             m_controller.movePawn(new Position(row, col));
         } else {
@@ -84,7 +84,7 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         if (m_game == null || x < MARGIN || y < MARGIN) {
             return null;
         }
-        int step = CELL + GAP;
+        int step = m_tileSize + GAP;
         int col = (x - MARGIN) / step;
         int row = (y - MARGIN) / step;
         int last = m_game.getBoardSize() - 1;
@@ -93,16 +93,16 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         }
 
         // Is the mouse in the space to the right of a tile, or below a tile ?
-        boolean inGapX = (x - MARGIN) % step >= CELL;
-        boolean inGapY = (y - MARGIN) % step >= CELL;
+        boolean inGapX = (x - MARGIN) % step >= m_tileSize;
+        boolean inGapY = (y - MARGIN) % step >= m_tileSize;
 
-        if (inGapY && !inGapX) {
+        if (inGapY && !inGapX && row < last) {
             // Below a tile : horizontal wall under (row, col) and (row, col + 1)
             // On the last column, the wall is shifted left so that it stays on the board
             int wallCol = Math.min(col, last - 1);
             return new Wall(new Position(row, wallCol), Orientation.HORIZONTAL);
         }
-        if (inGapX && !inGapY) {
+        if (inGapX && !inGapY && col < last) {
             // To the right of a tile : vertical wall next to (row, col) and (row + 1, col)
             // On the last row, the wall is shifted up so that it stays on the board
             int wallRow = Math.min(row, last - 1);
@@ -116,22 +116,28 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         Position p = wall.getPosition();
         if (wall.getOrientation() == Orientation.HORIZONTAL) {
             // below the tiles (row, col) and (row, col + 1)
-            g.fillRect(x(p.getCol()), y(p.getRow()) + CELL, 2 * CELL + GAP, GAP);
+            g.fillRect(x(p.getCol()), y(p.getRow()) + m_tileSize, 2 * m_tileSize + GAP, GAP);
         } else {
             // to the right of the tiles (row, col) and (row + 1, col)
-            g.fillRect(x(p.getCol()) + CELL, y(p.getRow()), GAP, 2 * CELL + GAP);
+            g.fillRect(x(p.getCol()) + m_tileSize, y(p.getRow()), GAP, 2 * m_tileSize + GAP);
         }
     }
 
     // This method is called by MainWindow when the game starts
     public void setGame(Game game) {
         m_game = game;
+        if(game.getBoardSize() == 9) {
+            m_tileSize = 49;
+        }
+        else {
+            m_tileSize = 39;
+        }
         game.addObserver(this);
         game.addBoardObserver(this);
         game.addPawnObserver(this);
 
         int n = game.getBoardSize();
-        int side = n * CELL + (n - 1) * GAP + 2 * MARGIN;
+        int side = n * m_tileSize + (n - 1) * GAP + 2 * MARGIN;
         setPreferredSize(new Dimension(side, side));
         repaint();
     }
@@ -149,7 +155,7 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         g.setColor(new Color(105, 133, 96));
         for (int row = 0; row < n; row++) {
             for (int col = 0; col < n; col++) {
-                g.fillRect(x(col), y(row), CELL, CELL);
+                g.fillRect(x(col), y(row), m_tileSize, m_tileSize);
             }
         }
 
@@ -170,7 +176,7 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
             Position p = m_game.getPawnPosition(i);
             int px = x(p.getCol()) + 8;
             int py = y(p.getRow()) + 8;
-            int size = CELL - 16;
+            int size = m_tileSize - 16;
 
             g.setColor(PAWN_COLORS[i]);
             g.fillOval(px, py, size, size);
@@ -188,8 +194,8 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
     }
 
     // These methods return pixel coordinates of the top-left corner of a tile
-    private int x(int col) { return MARGIN + col * (CELL + GAP); }
-    private int y(int row) { return MARGIN + row * (CELL + GAP); }
+    private int x(int col) { return MARGIN + col * (m_tileSize + GAP); }
+    private int y(int row) { return MARGIN + row * (m_tileSize + GAP); }
 
     // These methods are for notifications receipt : we just repaint the board
     public void updateWallPlaced(Wall wall) { repaint(); }

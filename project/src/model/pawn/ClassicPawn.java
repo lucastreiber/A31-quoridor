@@ -14,6 +14,7 @@ public class ClassicPawn extends Pawn{
         m_placedWalls = 0;
     }
 
+    @Override
     public int getRemainingWalls() {
         return m_remainingWalls;
     }
@@ -22,5 +23,10 @@ public class ClassicPawn extends Pawn{
         m_remainingWalls --;
         m_placedWalls ++;
         notifyPawnStats();
+    }
+
+    @Override
+    public int getPlacedWalls() {
+        return m_placedWalls;
     }
 }

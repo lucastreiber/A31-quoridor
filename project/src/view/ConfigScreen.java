@@ -9,8 +9,8 @@ import java.util.ArrayList;
 
 public class ConfigScreen extends JPanel {
 
-    private static final Dimension BUTTON_SIZE = new Dimension(250, 45);
-    private static final Color DEFAULT_COLOR = new Color(40, 90, 200);
+    protected static final Dimension BUTTON_SIZE = new Dimension(250, 45);
+    protected static final Color DEFAULT_COLOR = new Color(40, 90, 200);
     private static final Color SELECTED_COLOR = new Color(20, 160, 80);
     private Controller m_controller;
     // The panel that will show the content below the title Label (we can fill it with any panel,
@@ -49,10 +49,13 @@ public class ConfigScreen extends JPanel {
         // We fill the m_contentPnl with the m_modePnl that is build in initModeChoice() method
         fillContent(initModeChoice());
 
+        // The glue center everything vertically
+        add(Box.createVerticalGlue());
         add(Box.createVerticalStrut(50));
         add(titleLbl);
         add(Box.createVerticalStrut(50));
         add(m_contentPnl);
+        add(Box.createVerticalGlue());
     }
 
     private JPanel initModeChoice() {
@@ -379,7 +382,7 @@ public class ConfigScreen extends JPanel {
         m_contentPnl.repaint();
     }
 
-    public void customizeButtons(JButton[] myList) {
+    private void customizeButtons(JButton[] myList) {
 
         for (JButton btn : myList) {
             btn.setFont(new Font("Arial", Font.BOLD, 18));
@@ -420,6 +423,14 @@ public class ConfigScreen extends JPanel {
     private void setButtonEnabled(JButton btn, boolean enabled) {
         btn.setEnabled(enabled);
         btn.setBackground(enabled ? DEFAULT_COLOR : Color.GRAY);
+    }
+
+    public void reset() {
+        m_nbPlayers = null;
+        m_gridSize = null;
+        m_nbWalls = null;
+        m_againstBot = null;
+        fillContent(m_modePnl);
     }
 
 }

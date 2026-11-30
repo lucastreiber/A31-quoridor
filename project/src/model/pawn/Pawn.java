@@ -55,5 +55,13 @@ public abstract class Pawn {
         }
     }
 
+    public int getNbMoves() {
+        return m_nbMoves;
+    }
+
+    // By default, a pawn has no walls
+    public int getRemainingWalls() { return 0; }
+    public int getPlacedWalls()    { return 0; }
+
 
 }

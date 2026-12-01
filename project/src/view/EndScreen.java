@@ -5,8 +5,7 @@ import model.Game;
 import javax.swing.*;
 import java.awt.*;
 
-import static view.ConfigScreen.BUTTON_SIZE;
-import static view.ConfigScreen.DEFAULT_COLOR;
+import static view.ViewStyle.*;
 
 public class EndScreen extends JPanel {
 
@@ -63,27 +62,11 @@ public class EndScreen extends JPanel {
         add(Box.createVerticalGlue());
         setVisible(true);
     }
-    public void customizeButtons(JButton[] myList) {
 
-        for (JButton btn : myList) {
-            btn.setFont(new Font("Arial", Font.BOLD, 18));
-            btn.setForeground(Color.WHITE);
-
-            btn.setBackground(DEFAULT_COLOR);
-            btn.setOpaque(true);
-            btn.setBorderPainted(false);
-            btn.setFocusPainted(false);
-            btn.setPreferredSize(BUTTON_SIZE);
-
-            btn.setBorder(BorderFactory.createEmptyBorder(10, 25, 10, 25));
-            btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        }
-
-    }
     // Called by MainWindow when the game is over : we read the result once
     public void setGame(Game game) {
         int winner = game.getWinnerIndex();
         m_winnerLbl.setText("Joueur " + (winner + 1));
-        m_winnerLbl.setForeground(BoardPanel.PAWN_COLORS[winner]);
+        m_winnerLbl.setForeground(PAWN_COLORS[winner]);
     }
 }

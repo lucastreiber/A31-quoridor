@@ -9,6 +9,8 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+import static view.ViewStyle.*;
+
 public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, GameObserver {
 
     // The wall under the mouse, highlighted in yellow (null if none)
@@ -19,8 +21,7 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
     private static final int GAP = 10;
     // Margin top
     private static final int MARGIN = 50;
-    // One colour per player
-    protected static final Color[] PAWN_COLORS = {Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW};
+
 
 
     private Game m_game;

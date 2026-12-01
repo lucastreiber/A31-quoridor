@@ -6,6 +6,8 @@ import model.pawn.PawnObserver;
 import javax.swing.*;
 import java.awt.*;
 
+import static view.ViewStyle.PAWN_COLORS;
+
 public class InfoPanel extends JPanel implements PawnObserver {
 
     private Game m_game;
@@ -37,7 +39,7 @@ public class InfoPanel extends JPanel implements PawnObserver {
 
         for (int i = 0; i < nbPlayers; i++) {
             m_nameLabels[i] = new JLabel("Joueur " + (i + 1));
-            m_nameLabels[i].setForeground(BoardPanel.PAWN_COLORS[i]);
+            m_nameLabels[i].setForeground(PAWN_COLORS[i]);
             m_nameLabels[i].setFont(new Font("Segoe UI", Font.BOLD, 20));
 
             m_remainingWallsLabels[i] = new JLabel();

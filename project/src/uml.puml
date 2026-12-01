@@ -20,10 +20,15 @@ package view {
         - showScreen(screen : JPanel)
         + showConfigScreen()
     }
+    class ViewStyle <<final>> {
+        + {static} DEFAULT_COLOR : Color
+        + {static} BUTTON_SIZE : Dimension
+        + {static} SELECTED_COLOR : Color
+        + {static} PAWN_COLORS : Color[]
+        - <<create>> ViewStyle()
+        + {static} customizeButtons(myList : JButton[])
+    }
     class ConfigScreen extends javax.swing.JPanel {
-        # {static} BUTTON_SIZE : Dimension
-        # {static} DEFAULT_COLOR : Color
-        - {static} SELECTED_COLOR : Color
         - m_contentPnl : JPanel
         - m_modePnl : JPanel
         - m_classicSettingsPnl : JPanel
@@ -38,7 +43,6 @@ package view {
         - initClassicSettings() : JPanel
         - initPacManSettings() : JPanel
         - fillContent(newPanel : JPanel)
-        - customizeButtons(myList : JButton[])
         - highlight(selected : JButton, group : JButton[])
         - updatePlayButton()
         - setButtonEnabled(btn : JButton, enabled : boolean)
@@ -66,7 +70,6 @@ package view {
         - m_tileSize : int
         - {static} GAP : int
         - {static} MARGIN : int
-        # {static} PAWN_COLORS : Color[]
         + <<create>> BoardPanel(controller : Controller)
         - handleClick(x : int, y : int)
         - wallAt(x : int, y : int) : Wall
@@ -86,7 +89,6 @@ package view {
     class EndScreen extends javax.swing.JPanel {
         - m_winnerLbl : JLabel
         + <<create>> EndScreen(controller : Controller)
-        + customizeButtons(myList : JButton[])
         + setGame(game : Game)
     }
 }
@@ -334,7 +336,7 @@ PlayingScreen *--> "1\n - m_infoPnl" InfoPanel
 
 InfoPanel ..|> PawnObserver
 InfoPanel o--> "1\n - m_game" Game : "consult"
-InfoPanel ..> BoardPanel : "use"
+InfoPanel ..> ViewStyle : "use"
 
 BoardPanel ..|> GameObserver
 BoardPanel ..|> BoardObserver
@@ -343,8 +345,9 @@ BoardPanel o--> "1\n - m_controller" Controller : "use"
 BoardPanel o--> "1\n - m_game" Game : "consult"
 BoardPanel *--> "0..1\n - m_hoverWall" Wall : "preview"
 EndScreen ..> Game : "use"
-EndScreen ..> BoardPanel : "use"
-EndScreen ..> ConfigScreen : "use"
+EndScreen ..> ViewStyle : "use"
+ConfigScreen ..> ViewStyle : "use"
+BoardPanel ..> ViewStyle : "use"
 
 ' --- controller ---
 Controller o--> "1\n - m_window" MainWindow : "use"

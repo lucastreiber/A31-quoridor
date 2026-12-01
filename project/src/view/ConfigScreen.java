@@ -7,11 +7,10 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 
+import static view.ViewStyle.*;
+
 public class ConfigScreen extends JPanel {
 
-    protected static final Dimension BUTTON_SIZE = new Dimension(250, 45);
-    protected static final Color DEFAULT_COLOR = new Color(40, 90, 200);
-    private static final Color SELECTED_COLOR = new Color(20, 160, 80);
     private Controller m_controller;
     // The panel that will show the content below the title Label (we can fill it with any panel,
     // thanks to the fill() method)
@@ -380,24 +379,6 @@ public class ConfigScreen extends JPanel {
         m_contentPnl.add(newPanel);
         m_contentPnl.revalidate();
         m_contentPnl.repaint();
-    }
-
-    private void customizeButtons(JButton[] myList) {
-
-        for (JButton btn : myList) {
-            btn.setFont(new Font("Arial", Font.BOLD, 18));
-            btn.setForeground(Color.WHITE);
-
-            btn.setBackground(DEFAULT_COLOR);
-            btn.setOpaque(true);
-            btn.setBorderPainted(false);
-            btn.setFocusPainted(false);
-            btn.setPreferredSize(BUTTON_SIZE);
-
-            btn.setBorder(BorderFactory.createEmptyBorder(10, 25, 10, 25));
-            btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        }
-
     }
 
     // Shows which button of a group is selected

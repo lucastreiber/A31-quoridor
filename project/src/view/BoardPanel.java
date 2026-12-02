@@ -4,6 +4,7 @@ import controller.Controller;
 import model.*;
 import model.pawn.PawnObserver;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
@@ -21,6 +22,8 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
     private static final int GAP = 10;
     // Margin top
     private static final int MARGIN = 50;
+    // The image of the pac-man
+    private Image m_pacManImage;
 
 
 
@@ -50,6 +53,12 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
                 repaint();
             }
         });
+
+        try {
+            m_pacManImage = ImageIO.read(getClass().getResource("/images/pacman.png"));
+        } catch (Exception e) {
+            m_pacManImage = null;
+        }
     }
 
     // Called when the user clicks on the board.
@@ -179,15 +188,31 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
             int py = y(p.getRow()) + 8;
             int size = m_tileSize - 16;
 
-            g.setColor(PAWN_COLORS[i]);
-            g.fillOval(px, py, size, size);
+            Skin skin = m_game.getSkin(i);
+            switch(skin) {
+                case GHOST_SKIN :
+                    g.drawImage(GHOST_PAWN_IMAGES[i % GHOST_PAWN_IMAGES.length], px, py, size, size, null);
+                    break;
+                case PACMAN_SKIN :
+                    g.drawImage(m_pacManImage, px, py, size, size, null);
+                    break;
+                case CLASSIC_SKIN:
+                    g.setColor(CLASSIC_PAWN_COLORS[i % CLASSIC_PAWN_COLORS.length]);
+                    g.fillOval(px, py, size, size);
+                    break;
+            }
 
             // The pawn that has to play gets a thick black outline
-            if (i == m_game.getCurrentPawnIndex()) {
-                Graphics2D g2 = (Graphics2D)g;
+            if (m_game.getStep() == Step.PLAYING && i == m_game.getCurrentPawnIndex()) {
+                Graphics2D g2 = (Graphics2D) g;
                 g2.setColor(Color.BLACK);
                 g2.setStroke(new BasicStroke(3));
-                g2.drawOval(px, py, size, size);
+                if (skin == Skin.CLASSIC_SKIN) {
+                    g2.drawOval(px, py, size, size);
+                } else {
+                    // Around an image : a rounded square, a bit bigger than the image
+                    g2.drawRoundRect(px - 3, py - 3, size + 6, size + 6, 12, 12);
+                }
                 // Back to the normal thickness
                 g2.setStroke(new BasicStroke(1));
             }
@@ -200,6 +225,7 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
 
     // These methods are for notifications receipt : we just repaint the board
     public void updateWallPlaced(Wall wall) { repaint(); }
+    public void updateWallsCleared() { repaint(); }
     public void updatePawnMoved() { repaint(); }
     public void updatePawnStats() { repaint(); }
     public void updateCurrentPawn() { repaint(); }

@@ -82,7 +82,8 @@ public class ClassicGame extends Game {
         return isInside(to) && !isBlocked(from, to) && !isOccupied(to);
     }
 
-    protected boolean canPlaceWall(Pawn pawn, Wall wall) {
+    @Override
+    public boolean canPlaceWall(Pawn pawn, Wall wall) {
         // The player must still have walls
         if (((ClassicPawn)pawn).getRemainingWalls() == 0) {
             System.out.println("Le pion n'a plus de mur !");

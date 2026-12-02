@@ -15,8 +15,8 @@ public class MainWindow extends JFrame implements GameObserver {
 
     public MainWindow(Controller controller){
         super("Quoridor");
-        setSize(850, 700);
-        setMinimumSize(new Dimension(850, 700));
+        setSize(950, 750);
+        setMinimumSize(new Dimension(950, 750));
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         m_configScreen = new ConfigScreen(controller);
@@ -33,7 +33,10 @@ public class MainWindow extends JFrame implements GameObserver {
 
     public void updateStep(Step step) {
         switch (step) {
-            case PLACEMENT -> showScreen(m_placementScreen);
+            case PLACEMENT -> {
+                m_placementScreen.setGame(m_game);
+                showScreen(m_placementScreen);
+            }
             case PLAYING -> {
                 m_playingScreen.setGame(m_game);
                 showScreen(m_playingScreen);

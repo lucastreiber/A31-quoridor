@@ -401,11 +401,6 @@ public class ConfigScreen extends JPanel {
         setButtonEnabled(m_playBtn, ready);
     }
 
-    private void setButtonEnabled(JButton btn, boolean enabled) {
-        btn.setEnabled(enabled);
-        btn.setBackground(enabled ? DEFAULT_COLOR : Color.GRAY);
-    }
-
     public void reset() {
         m_nbPlayers = null;
         m_gridSize = null;

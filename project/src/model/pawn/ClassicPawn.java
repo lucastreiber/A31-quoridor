@@ -2,6 +2,7 @@ package model.pawn;
 
 import model.Location;
 import model.Position;
+import model.Skin;
 
 public class ClassicPawn extends Pawn{
 
@@ -28,5 +29,10 @@ public class ClassicPawn extends Pawn{
     @Override
     public int getPlacedWalls() {
         return m_placedWalls;
+    }
+
+    @Override
+    public Skin getSkin() {
+        return Skin.CLASSIC_SKIN;
     }
 }

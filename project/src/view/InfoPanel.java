@@ -6,7 +6,7 @@ import model.pawn.PawnObserver;
 import javax.swing.*;
 import java.awt.*;
 
-import static view.ViewStyle.PAWN_COLORS;
+import static view.ViewStyle.CLASSIC_PAWN_COLORS;
 
 public class InfoPanel extends JPanel implements PawnObserver {
 
@@ -19,8 +19,6 @@ public class InfoPanel extends JPanel implements PawnObserver {
 
     public InfoPanel() {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        // We add padding : 30 px between the edges of the panel and its content
-        setBorder(BorderFactory.createEmptyBorder(70, 50, 30, 30));
     }
 
     public void setGame(Game game) {
@@ -37,9 +35,12 @@ public class InfoPanel extends JPanel implements PawnObserver {
 
         Font statFont = new Font("Segoe UI", Font.PLAIN, 14);
 
+        // The glue at the top and at the bottom center the players vertically
+        add(Box.createVerticalGlue());
+
         for (int i = 0; i < nbPlayers; i++) {
             m_nameLabels[i] = new JLabel("Joueur " + (i + 1));
-            m_nameLabels[i].setForeground(PAWN_COLORS[i]);
+            m_nameLabels[i].setForeground(CLASSIC_PAWN_COLORS[i]);
             m_nameLabels[i].setFont(new Font("Segoe UI", Font.BOLD, 20));
 
             m_remainingWallsLabels[i] = new JLabel();
@@ -57,8 +58,13 @@ public class InfoPanel extends JPanel implements PawnObserver {
             add(m_placedWallsLabels[i]);
             add(Box.createVerticalStrut(3));
             add(m_movesLabels[i]);
-            add(Box.createVerticalStrut(25));   // space before the next player
+            // Space between two players, but not after the last one
+            if (i < nbPlayers - 1) {
+                add(Box.createVerticalStrut(25));
+            }
         }
+
+        add(Box.createVerticalGlue());
 
         refresh();
         revalidate();

@@ -67,6 +67,6 @@ public class EndScreen extends JPanel {
     public void setGame(Game game) {
         int winner = game.getWinnerIndex();
         m_winnerLbl.setText("Joueur " + (winner + 1));
-        m_winnerLbl.setForeground(PAWN_COLORS[winner]);
+        m_winnerLbl.setForeground(CLASSIC_PAWN_COLORS[winner]);
     }
 }

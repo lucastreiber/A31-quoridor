@@ -41,7 +41,29 @@ public class Controller {
     }
 
     public void placeWall(Wall wall) {
-        m_game.placeWall(wall);
+        if (m_game.getStep() == Step.PLACEMENT) {
+            // Before the game : initial wall of the Pac-Man mode, no pawn involved
+            m_game.placeInitialWall(wall);
+        } else {
+            // During the game : the current player places a wall
+            m_game.placeWall(wall);
+        }
+    }
+
+    public void fixedPlacement() {
+        m_game.placeFixeWalls();
+    }
+
+    public void randomPlacement() {
+        m_game.placeRandomWalls();
+    }
+
+    public void startPacMan() {
+
+    }
+
+    public void clearWalls() {
+        m_game.clearWalls();
     }
 
     public void restart() {

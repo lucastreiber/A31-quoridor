@@ -1,12 +1,10 @@
 package model.pawn;
 
-import model.BoardObserver;
 import model.Location;
 import model.Position;
+import model.Skin;
 
 import java.util.ArrayList;
-
-import static model.Location.*;
 
 public abstract class Pawn {
 
@@ -59,9 +57,14 @@ public abstract class Pawn {
         return m_nbMoves;
     }
 
+    public boolean isGhost() {
+        return false;
+    }
+
+    public abstract Skin getSkin();
+
     // By default, a pawn has no walls
     public int getRemainingWalls() { return 0; }
     public int getPlacedWalls()    { return 0; }
-
 
 }

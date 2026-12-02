@@ -9,7 +9,7 @@ import java.util.ArrayList;
 public abstract class Game {
 
     private ArrayList<GameObserver> m_observers;
-    private Board m_board;
+    protected Board m_board;
     private ArrayList<Pawn> m_pawns;
     private int m_currentPawnIndex;
     private int m_winnerIndex;
@@ -96,7 +96,36 @@ public abstract class Game {
     // Methods that are different for each game mode
     protected abstract void verifyGameOver();
     protected abstract boolean isValidMove(Pawn pawn, Position target);
-    protected abstract boolean canPlaceWall(Pawn pawn, Wall wall);
+
+    public boolean canPlaceWall(Pawn pawn, Wall wall) {
+        return false;
+    }
+
+    // The three methods below are redefined in PacMan game and are use by the Placement Screen
+    public int getRemainingInitialWalls() {
+        return 0;
+    }
+    public void placeInitialWall(Wall wall) {}
+    public void placeFixeWalls() {}
+    public void placeRandomWalls() {}
+
+    public void clearWalls() {
+        m_board.clearWalls();
+    }
+
+
+    public int getNbWalls() {
+        return m_board.getNbWalls();
+    }
+
+    public Step getStep() {
+        return m_currentStep;
+    }
+
+
+    public Skin getSkin(int index) {
+        return m_pawns.get(index).getSkin();
+    }
 
     public void addObserver(GameObserver e)
     {

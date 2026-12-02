@@ -210,8 +210,30 @@ public class Board {
         }
     }
 
+    private void notifyWallsCleared() {
+        for (BoardObserver o : m_observers) {
+            o.updateWallsCleared();
+        }
+    }
+
     public Integer getSize() {
         return m_gridSize;
+    }
+
+    public int getNbWalls() {
+        return m_walls.size();
+    }
+
+    public void clearWalls() {
+        m_walls.clear();
+        for(int i = 0; i < (2 * m_gridSize - 1); i++)
+        {
+            for(int j = 0; j < (2 * m_gridSize - 1); j++)
+            {
+                m_wallGrid[i][j] = false;
+            }
+        }
+        notifyWallsCleared();
     }
 
     public List<Wall> getWalls() {

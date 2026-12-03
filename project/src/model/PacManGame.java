@@ -42,15 +42,9 @@ public class PacManGame extends Game {
             if(!super.m_board.lineOfSight(pacmanPos, currentPos)){
                 distanceMovable = 1;
             }
-            if(newPos.getDistance(currentPos) > distanceMovable){
-                return false;
-            }
         }else if(m_turn == Turn.PACMAN){
             if(m_pacGumEat){
                 distanceMovable = 3;
-            }
-            if(newPos.getDistance(currentPos) > distanceMovable){
-                return false;
             }
         }
         return true;

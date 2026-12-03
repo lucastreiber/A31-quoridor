@@ -144,4 +144,24 @@ public class Board {
         }
         return true;
     }
+
+    public boolean canGo(Position startPos, Position newPos){
+        ArrayList<Position> positions = posPossible(startPos);
+        if(positions.contains(newPos)){
+            return false;
+        }
+
+
+    }
+
+    public ArrayList<Position> posPossible(Position pos){
+        ArrayList<Position> positions = new ArrayList<Position>();
+
+        positions.add(new Position(pos.getRow() - 1, pos.getCol()));    //haut
+        positions.add(new Position(pos.getRow() + 1, pos.getCol()));    //bas
+        positions.add(new Position(pos.getRow(), pos.getCol() - 1));    //gauche
+        positions.add(new Position(pos.getRow(), pos.getCol() + 1));    //droite
+
+        return positions;
+    }
 }

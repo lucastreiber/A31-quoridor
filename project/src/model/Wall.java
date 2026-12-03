@@ -18,6 +18,10 @@ public class Wall {
         return new Position(m_position);
     }
 
+    public int getRow() {return m_position.getRow();}
+
+    public int getCol() {return m_position.getCol();}
+
     public Orientation getOrientation() {
         return m_orientation;
     }

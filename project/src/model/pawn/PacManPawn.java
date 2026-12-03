@@ -2,6 +2,7 @@ package model.pawn;
 
 import model.Location;
 import model.Position;
+import model.Skin;
 
 public class PacManPawn extends Pawn {
     private static final int INITIAL_LIFE_NUMBER = 3;
@@ -14,5 +15,10 @@ public class PacManPawn extends Pawn {
 
     public int getLifes(){
         return m_lifes;
+    }
+
+    @Override
+    public Skin getSkin() {
+        return Skin.PACMAN_SKIN;
     }
 }

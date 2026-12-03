@@ -11,14 +11,29 @@ class Main
 
 package view {
     class MainWindow extends javax.swing.JFrame {
-        + <<create>> MainWindow(app : AppModel, controller : Controller)
+        + <<create>> MainWindow(controller : Controller)
+        + setGame(game : Game)
         + updateStep(step : Step)
+        + updateCurrentPawn()
+        + updateGumEaten()
+        + updateLifeLost()
         - showScreen(screen : JPanel)
+        + showConfigScreen()
+    }
+    class ViewStyle <<final>> {
+        + {static} DEFAULT_COLOR : Color
+        + {static} BUTTON_SIZE : Dimension
+        + {static} SELECTED_COLOR : Color
+        + {static} CLASSIC_PAWN_COLORS : Color[]
+        + {static} GHOST_PAWN_IMAGES : Image[]
+        - m_ghostImage : Image
+        - m_pacManImage : Image
+        - <<create>> ViewStyle()
+        + {static} customizeButtons(myList : JButton[])
+        + {static} setButtonEnabled(btn : JButton, enabled : boolean)
+        + {static} loadImage(path : String) : Image
     }
     class ConfigScreen extends javax.swing.JPanel {
-        - {static} BUTTON_SIZE : Dimension
-        - {static} DEFAULT_COLOR : Color
-        - {static} SELECTED_COLOR : Color
         - m_contentPnl : JPanel
         - m_modePnl : JPanel
         - m_classicSettingsPnl : JPanel
@@ -33,73 +48,84 @@ package view {
         - initClassicSettings() : JPanel
         - initPacManSettings() : JPanel
         - fillContent(newPanel : JPanel)
-        + customizeButtons(myList : JButton[])
         - highlight(selected : JButton, group : JButton[])
         - updatePlayButton()
-        - setButtonEnabled(btn : JButton, enabled : boolean)
+        + reset()
     }
     class PlacementScreen extends javax.swing.JPanel {
+        - m_remainingLbl : JLabel
+        - m_startBtn : JButton
         + <<create>> PlacementScreen(controller : Controller)
+        + setGame(game : Game)
+        - refresh()
+        + updateWallPlaced(wall : Wall)
+        + updateWallsCleared()
     }
     class PlayingScreen extends javax.swing.JPanel {
-        - m_infoPnl : JPanel
         + <<create>> PlayingScreen(controller : Controller)
         + setGame(game : Game)
     }
+    class InfoPanel extends javax.swing.JPanel {
+        - m_nameLabels : JLabel[]
+        - m_remainingWallsLabels : JLabel[]
+        - m_placedWallsLabels : JLabel[]
+        - m_movesLabels : JLabel[]
+        + <<create>> InfoPanel()
+        + setGame(game : Game)
+        - refresh()
+        + updatePawnMoved()
+        + updatePawnStats()
+    }
     class BoardPanel extends javax.swing.JPanel {
-        - {static} CELL : int
+        - m_tileSize : int
         - {static} GAP : int
         - {static} MARGIN : int
-        - {static} PAWN_COLORS : Color[]
+        - m_pacManImage : Image
         + <<create>> BoardPanel(controller : Controller)
         - handleClick(x : int, y : int)
+        - wallAt(x : int, y : int) : Wall
+        - drawWall(g : Graphics, wall : Wall)
         + setGame(game : Game)
         # paintComponent(g : Graphics)
         - x(col : int) : int
         - y(row : int) : int
         + updateWallPlaced(wall : Wall)
+        + updateWallsCleared()
         + updatePawnMoved()
+        + updatePawnStats()
         + updateCurrentPawn()
-        + updateGameOver()
+        + updateStep(step : Step)
         + updateGumEaten()
         + updateLifeLost()
     }
     class EndScreen extends javax.swing.JPanel {
+        - m_winnerLbl : JLabel
         + <<create>> EndScreen(controller : Controller)
+        + setGame(game : Game)
     }
 }
 
 package controller {
     class Controller
     {
-        + <<create>> Controller(app : AppModel)
+        + <<create>> Controller()
+        + setWindow(window : MainWindow)
         + classicCreation(nbPlayer : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
         + pacManCreation(gridSize : Integer)
         + movePawn(target : Position)
         + placeWall(wall : Wall)
+        + fixedPlacement()
+        + randomPlacement()
+        + startPacMan()
+        + clearWalls()
         + restart()
-        + updateGameOver()
-        + updateCurrentPawn()
-        + updateGumEaten()
-        + updateLifeLost()
+        + quit()
     }
 }
 
 package model {
 
-    class AppModel {
-        + <<create>> AppModel()
-        + addObserver(e : AppObserver)
-        + setStep(step : Step)
-        - notifyObserversStep()
-        + setGame(game : Game)
-        + getGame() : Game
-    }
-    interface AppObserver <<interface>> {
-        + updateStep(step : Step)
-    }
     enum Step {
-        CONFIG
         PLACEMENT
         PLAYING
         END
@@ -119,13 +145,22 @@ package model {
         + endTurn()
         # isOccupied(pos : Position) : boolean
         # setWinner(pawnIndex : int)
+        + setStep(step : Step)
+        - notifyObserversStep()
         # {abstract} verifyGameOver()
         # {abstract} isValidMove(pawn : Pawn, target : Position) : boolean
-        # {abstract} canPlaceWall(pawn : Pawn, wall : Wall) : boolean
+        + canPlaceWall(pawn : Pawn, wall : Wall) : boolean
+        + getRemainingInitialWalls() : int
+        + placeInitialWall(wall : Wall)
+        + placeFixeWalls()
+        + placeRandomWalls()
+        + clearWalls()
+        + getNbWalls() : int
+        + getStep() : Step
+        + getSkin(index : int) : Skin
         + addObserver(e : GameObserver)
         + addBoardObserver(o : BoardObserver)
         + addPawnObserver(o : PawnObserver)
-        - notifyGameOver()
         - notifyCurrentPawn()
         # notifyGumEaten()
         # notifyLifeLost()
@@ -159,22 +194,29 @@ package model {
         - m_nbPlayers : Integer
         + <<create>> ClassicGame(nbPlayers : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
         # verifyGameOver()
-        # isValidMove(pawn : Pawn, pos : Position) : boolean
-        # canPlaceWall(pawn : Pawn, wall : Wall) : boolean
-        - hasReachedGoal(pos : Position, start : Location) : boolean
-        - hasPathToGoal(pawnIndex : int, testWall : Wall) : boolean
+        # isValidMove(pawn : Pawn, target : Position) : boolean
+        + getPossibleMoves(current : Position) : ArrayList<Position>
+        + canReach(from : Position, to : Position) : boolean
+        + canPlaceWall(pawn : Pawn, wall : Wall) : boolean
+        + hasReachedGoal(pos : Position, start : Location) : boolean
+        + hasPathToGoal(pawnIndex : int, testWall : Wall) : boolean
+        # afterWallPlaced(pawn : Pawn)
     }
     class PacManGame extends Game
     {
+        - {static} NB_WALLS : int
+        - m_gridSize : int
         - m_eatenGums : int
         + <<create>> PacManGame(gridSize : Integer)
         # verifyGameOver()
         # isValidMove(pawn : Pawn, pos : Position) : boolean
-        # canPlaceWall(pawn : Pawn, wall : Wall) : boolean
+        + canPlaceWall(pawn : Pawn, wall : Wall) : boolean
         # afterMove(pawn : Pawn)
         # nextPawnIndex() : int
         - resetRound()
-        + placeFixedWalls()
+        + getRemainingInitialWalls() : int
+        + placeInitialWall(wall : Wall)
+        + placeFixeWalls()
         + placeRandomWalls()
         + isPacManWinner() : boolean
         + getSuperPacGumPositions() : List<Position>
@@ -184,14 +226,14 @@ package model {
 
     class SuperPacGum {
         - m_position : Position
-        + <<create>> SuperPacGum(position : Position)
+        + <<create>> SuperPacGum(pos : Position)
         + getPosition() : Position
     }
 
     interface GameObserver <<interface>>
     {
-        + updateGameOver()
         + updateCurrentPawn()
+        + updateStep(step : Step)
         + updateGumEaten()
         + updateLifeLost()
     }
@@ -206,18 +248,25 @@ package model {
         + isValidWall(wall : Wall) : boolean
         + hasPathToRow(start : Position, targetRow : int, testWall : Wall) : boolean
         + hasPathToCol(start : Position, targetCol : int, testWall : Wall) : boolean
+        - setWallSpaces(wall : Wall, value : boolean)
         + addObserver(e : BoardObserver)
         - notifyWallPlaced(wall : Wall)
+        - notifyWallsCleared()
         + getSize() : Integer
+        + getNbWalls() : int
+        + clearWalls()
         + getWalls() : List<Wall>
     }
     interface BoardObserver <<interface>> {
         + updateWallPlaced(wall : Wall)
+        + updateWallsCleared()
     }
     class Wall {
         + <<create>> Wall(pos : Position, ori : Orientation)
         + <<create>> Wall(other : Wall)
         + getPosition() : Position
+        + getRow() : int
+        + getCol() : int
         + getOrientation() : Orientation
     }
     class Position <<final>> {
@@ -225,7 +274,7 @@ package model {
         - m_col : int {readOnly}
         + <<create>> Position(row : int, col : int)
         + <<create>> Position(other : Position)
-        + isEquals(other : Position) : boolean
+        + equals(o : Object) : boolean
         + isNeighbour(target : Position) : boolean
         + getRow() : int
         + getCol() : int
@@ -240,6 +289,12 @@ package model {
         BOTTOM
         LEFT
     }
+    enum Skin {
+        GHOST_SKIN
+        PACMAN_SKIN
+        SUPER_PAC_GUM_SKIN
+        CLASSIC_SKIN
+    }
 
     package pawn {
         abstract class Pawn <<abstract>>
@@ -251,8 +306,13 @@ package model {
             + getPosition() : Position
             + getStartLocation() : Location
             + getNbMoves() : int
+            + getRemainingWalls() : int
+            + getPlacedWalls() : int
             + addObserver(e : PawnObserver)
             - notifyPawnMoved()
+            # notifyPawnStats()
+            + isGhost() : boolean
+            + {abstract} getSkin() : Skin
         }
         class ClassicPawn extends Pawn {
             - m_remainingWalls : int
@@ -261,21 +321,25 @@ package model {
             + useWall()
             + getRemainingWalls() : int
             + getPlacedWalls() : int
+            + getSkin() : Skin
         }
         class GhostPawn extends Pawn {
             - m_eaten : boolean
             + <<create>> GhostPawn(startPosition : Position, startLocation : Location)
             + setEaten(eaten : boolean)
             + isEaten() : boolean
+            + getSkin() : Skin
         }
         class PacManPawn extends Pawn {
             - m_lives : int
             + <<create>> PacManPawn(startPosition : Position, startLocation : Location)
             + loseLife()
             + getLives() : int
+            + getSkin() : Skin
         }
         interface PawnObserver <<interface>> {
             + updatePawnMoved()
+            + updatePawnStats()
         }
     }
 
@@ -295,48 +359,58 @@ package model {
 }
 
 ' --- Main ---
-Main ..> AppModel : "create"
 Main ..> Controller : "create"
 Main ..> MainWindow : "create"
 
 ' --- view ---
-MainWindow ..|> AppObserver
-MainWindow o--> "1\n - m_app" AppModel : "consult"
+MainWindow ..|> GameObserver
+MainWindow o--> "1\n - m_game" Game : "consult"
 MainWindow *--> "1\n - m_configScreen" ConfigScreen
 MainWindow *--> "1\n - m_placementScreen" PlacementScreen
 MainWindow *--> "1\n - m_playingScreen" PlayingScreen
 MainWindow *--> "1\n - m_endScreen" EndScreen
 
 ConfigScreen o--> "1\n - m_controller" Controller : "use"
-PlacementScreen o--> "1\n - m_controller" Controller : "use"
-PlayingScreen o--> "1\n - m_controller" Controller : "use"
+PlacementScreen ..> Controller : "use"
 EndScreen o--> "1\n - m_controller" Controller : "use"
 
+PlacementScreen ..|> BoardObserver
+PlacementScreen *--> "1\n - m_boardPnl" BoardPanel
+PlacementScreen o--> "1\n - m_game" Game : "consult"
+PlacementScreen ..> ViewStyle : "use"
+
 PlayingScreen *--> "1\n - m_boardPnl" BoardPanel
+PlayingScreen *--> "1\n - m_infoPnl" InfoPanel
+
+InfoPanel ..|> PawnObserver
+InfoPanel o--> "1\n - m_game" Game : "consult"
+InfoPanel ..> ViewStyle : "use"
 
 BoardPanel ..|> GameObserver
 BoardPanel ..|> BoardObserver
 BoardPanel ..|> PawnObserver
 BoardPanel o--> "1\n - m_controller" Controller : "use"
 BoardPanel o--> "1\n - m_game" Game : "consult"
-EndScreen o--> "1\n - m_game" Game : "consult"
+BoardPanel *--> "0..1\n - m_hoverWall" Wall : "preview"
+EndScreen ..> Game : "use"
+EndScreen ..> ViewStyle : "use"
+ConfigScreen ..> ViewStyle : "use"
+BoardPanel ..> ViewStyle : "use"
+BoardPanel ..> Skin : "use"
 
 ' --- controller ---
-Controller ..|> GameObserver
-Controller o--> "1\n - m_app" AppModel : "modify"
-Controller o--> "0..1\n - m_game" Game : "modify"
+Controller o--> "1\n - m_window" MainWindow : "use"
+Controller o--> "1\n - m_game" Game : "modify"
 Controller *--> "1\n - m_factory" GameFactory : "use"
 
 ' --- model ---
-AppModel o--> "*\n - m_observers" AppObserver : < observe
-AppModel o--> "1\n - m_currentStep" Step : "current step"
-AppModel o--> "0..1\n - m_game" Game : "current game"
 
 GameFactory ..> ClassicGame : "create"
 GameFactory ..> PacManGame : "create"
 
 Game o--> "*\n - m_observers" GameObserver : < observe
-Game *--> "1\n - m_board" Board : "is played on"
+Game o--> "1\n - m_currentStep" Step : "current step"
+Game *--> "1\n # m_board" Board : "is played on"
 Game *--> "2..5\n - m_pawns" Pawn : "is played by"
 Game *--> "0..1\n - m_bot" Bot : "share game state"
 Game ..> ActionStrategy : "use"
@@ -348,6 +422,9 @@ Pawn o--> "1\n - m_position" Position : "is at"
 Pawn o--> "1\n - m_startPosition" Position : "starts at"
 Pawn o--> "1\n - m_startLocation" Location : "starts at"
 ClassicGame ..> ClassicPawn : "use"
+PacManGame ..> PacManPawn : "create"
+PacManGame ..> GhostPawn : "create"
+Pawn ..> Skin : "use"
 Pawn o--> "*\n - m_observers" PawnObserver : < observe
 Bot o--> "1\n - m_strategy" ActionStrategy : "select"
 

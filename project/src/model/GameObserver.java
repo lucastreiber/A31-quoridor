@@ -1,6 +1,6 @@
 package model;
 
 public interface GameObserver {
-    void updateGameOver();
     void updateCurrentPawn();
+    void updateStep(Step step);
 }

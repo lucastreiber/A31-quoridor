@@ -15,10 +15,6 @@ public final class Position {
         m_col = other.getCol();
     }
 
-    public boolean isEquals(Position other) {
-        return m_row == other.getRow() && m_col == other.getCol();
-    }
-
     public boolean isNeighbour(Position target) {
         int targetRow = target.getRow();
         int targetCol = target.getCol();
@@ -39,6 +35,18 @@ public final class Position {
         double a_sq = (this.m_col - other.m_col) * (this.m_col - other.m_col);
         double b_sq = (this.m_row - other.m_row) * (this.m_row - other.m_row);
         return Math.sqrt(a_sq + b_sq);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        Position other = (Position)o;
+        return m_row == other.m_row && m_col == other.m_col;
     }
 
     public int getRow() {

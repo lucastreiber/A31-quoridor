@@ -13,6 +13,7 @@ public abstract class Game {
     private ArrayList<Pawn> m_pawns;
     private int m_currentPawnIndex;
     private int m_winnerIndex;
+    private Step m_currentStep;
     private boolean m_over;
 
     protected Game(Integer gridSize) {
@@ -20,16 +21,8 @@ public abstract class Game {
         m_board = new Board(gridSize);
         m_pawns = new ArrayList<>();
         m_currentPawnIndex = 0;
-        // We add classic pawns to the list for tests
-        m_pawns.add(new ClassicPawn(new Position(0, gridSize/2), Location.TOP, 10));
-        m_pawns.add(new ClassicPawn(new Position(gridSize - 1, gridSize/2), Location.BOTTOM, 10));
-        m_pawns.add(new ClassicPawn(new Position(gridSize/2, 0), Location.RIGHT, 10));
-        m_pawns.add(new ClassicPawn(new Position(gridSize/2, gridSize - 1), Location.LEFT, 10));
         m_over = false;
         m_winnerIndex = -1;
-        // We add walls in the board for the test
-        m_board.addWall(new Wall(new Position(0, 3), Orientation.HORIZONTAL));
-        m_board.addWall(new Wall(new Position(6, 4), Orientation.VERTICAL));
     }
 
     // Called by the controller when the user clicks a cell (or by the bot)
@@ -56,6 +49,8 @@ public abstract class Game {
             return;
         }
         m_board.addWall(wall);
+        // Different for each game mode : what happens once the wall is placed
+        afterWallPlaced(pawn);
         endTurn();
     }
 
@@ -63,7 +58,7 @@ public abstract class Game {
         // Different for each game mode
         verifyGameOver();
         if (m_over) {
-            notifyGameOver();
+            setStep(Step.END);
         } else {
             m_currentPawnIndex = (m_currentPawnIndex + 1) % m_pawns.size();
             notifyCurrentPawn();
@@ -72,7 +67,7 @@ public abstract class Game {
 
     protected boolean isOccupied(Position pos) {
         for (Pawn p : m_pawns) {
-            if (p.getPosition().isEquals(pos)) {
+            if (p.getPosition().equals(pos)) {
                 return true;
             }
         }
@@ -84,10 +79,53 @@ public abstract class Game {
         m_winnerIndex = pawnIndex;
     }
 
+    public void setStep(Step step)
+    {
+        m_currentStep = step;
+        notifyObserversStep();
+    }
+
+    private void notifyObserversStep()
+    {
+        // We loop over a copy : an observer may subscribe while being notified
+        for (GameObserver o : new ArrayList<>(m_observers)) {
+            o.updateStep(m_currentStep);
+        }
+    }
+
     // Methods that are different for each game mode
     protected abstract void verifyGameOver();
     protected abstract boolean isValidMove(Pawn pawn, Position target);
-    protected abstract boolean canPlaceWall(Pawn pawn, Wall wall);
+
+    public boolean canPlaceWall(Pawn pawn, Wall wall) {
+        return false;
+    }
+
+    // The three methods below are redefined in PacMan game and are use by the Placement Screen
+    public int getRemainingInitialWalls() {
+        return 0;
+    }
+    public void placeInitialWall(Wall wall) {}
+    public void placeFixeWalls() {}
+    public void placeRandomWalls() {}
+
+    public void clearWalls() {
+        m_board.clearWalls();
+    }
+
+
+    public int getNbWalls() {
+        return m_board.getNbWalls();
+    }
+
+    public Step getStep() {
+        return m_currentStep;
+    }
+
+
+    public Skin getSkin(int index) {
+        return m_pawns.get(index).getSkin();
+    }
 
     public void addObserver(GameObserver e)
     {
@@ -104,17 +142,13 @@ public abstract class Game {
         }
     }
 
-    private void notifyGameOver() {
-        for (GameObserver o : m_observers) {
-            o.updateGameOver();
-        }
-    }
-
     private void notifyCurrentPawn() {
         for (GameObserver o : m_observers) {
             o.updateCurrentPawn();
         }
     }
+
+    protected void afterWallPlaced(Pawn pawn) { }
 
     protected boolean isInside(Position pos) {return m_board.isInside(pos);}
 
@@ -159,6 +193,19 @@ public abstract class Game {
         // We return a copy of the original Position to preserve the strong encapsulation
         return new Position(m_pawns.get(index).getPosition());
     }
+
+    public int getRemainingWalls(int index) {
+        return m_pawns.get(index).getRemainingWalls();
+    }
+
+    public int getPlacedWalls(int index) {
+        return m_pawns.get(index).getPlacedWalls();
+    }
+
+    public int getNbMoves(int index) {
+        return m_pawns.get(index).getNbMoves();
+    }
+
 
     public int getCurrentPawnIndex() {
         return m_currentPawnIndex;

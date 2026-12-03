@@ -51,19 +51,11 @@ public class PacManGame extends Game {
 
     //Pas fini il faut encore voir s'il y a des murs sur le chemin
     protected boolean isValidMove(Pawn pawn, Position newPos) {
-        Position currentPos = pawn.getPosition();
-        int distanceMovable = 2;
-        if(m_turn == Turn.GHOST){
-            Position pacmanPos = m_pacManPawn.getPosition();
-            if(!super.m_board.lineOfSight(pacmanPos, currentPos)){
-                distanceMovable = 1;
-            }
-        }else if(m_turn == Turn.PACMAN){
-            if(m_pacGumEat){
-                distanceMovable = 3;
-            }
+        ArrayList<Position> posPawn = new ArrayList<Position>();
+        for(Pawn p : m_pawns){
+            posPawn.add(new Position(p.getPosition()));
         }
-        return true;
+        return m_board.posPossible(pawn.getPosition(), posPawn).contains(newPos);
     }
 
 

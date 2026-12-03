@@ -273,23 +273,61 @@ public class Board {
         return true;
     }
 
-    public boolean canGo(Position startPos, Position newPos){
-        ArrayList<Position> positions = posPossible(startPos);
-        if(positions.contains(newPos)){
-            return false;
+    
+    public ArrayList<Position> posPossible(Position current, ArrayList<Position> posPawn){
+        //Ajout des positions possible
+        ArrayList<Position> positions =  new ArrayList<Position>();
+
+        // up, down, left, right
+        int[][] classicDirections = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+
+        for(int[] d : classicDirections) {
+            Position neighbour = new Position(current.getRow() + d[0], current.getCol() + d[1]);
+
+            // The position is outside the board or a wall is in it's way : we continue
+            if(!isInside(neighbour) || isBlocked(current, neighbour)) {
+                continue;
+            }
+
+            if(!isOccupied(neighbour, posPawn))
+            {
+                // Simple move
+                positions.add(neighbour);
+            } else {
+                // A pawn is here, we try to jump over it
+                Position behind = new Position(neighbour.getRow() + d[0], neighbour.getCol() + d[1]);
+                if(canReach(neighbour, behind, posPawn)) {
+                    // we can jump over the pawn and reach the tile behind it
+                    positions.add(behind);
+                }
+                else {
+                    // A wall, a pawn or the edge of the board behind the neighbour : we try to move diagonally
+                    // The two directions perpendicular to d, to go around the jumped pawn
+                    int[][] perpendicularDirections = {{d[1], d[0]}, {-d[1], -d[0]}};
+                    for (int[] s : perpendicularDirections) {
+                        Position side = new Position(neighbour.getRow() + s[0], neighbour.getCol() + s[1]);
+                        if (canReach(neighbour, side, posPawn)) {
+                            // Diagonal jump
+                            positions.add(side);
+                        }
+                    }
+                }
+            }
         }
 
-
+        return positions;
     }
 
-    public ArrayList<Position> posPossible(Position pos){
-        ArrayList<Position> positions = new ArrayList<Position>();
+    protected boolean isOccupied(Position pos, ArrayList<Position> posPawn) {
+        for (Position pp : posPawn) {
+            if (pp.equals(pos)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
-        positions.add(new Position(pos.getRow() - 1, pos.getCol()));    //haut
-        positions.add(new Position(pos.getRow() + 1, pos.getCol()));    //bas
-        positions.add(new Position(pos.getRow(), pos.getCol() - 1));    //gauche
-        positions.add(new Position(pos.getRow(), pos.getCol() + 1));    //droite
-
-        return positions;
+    public boolean canReach(Position from, Position to, ArrayList<Position> posPawn) {
+        return isInside(to) && !isBlocked(from, to) && !isOccupied(to, posPawn);
     }
 }

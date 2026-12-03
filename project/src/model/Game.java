@@ -10,7 +10,7 @@ public abstract class Game {
 
     private ArrayList<GameObserver> m_observers;
     protected Board m_board;
-    private ArrayList<Pawn> m_pawns;
+    protected ArrayList<Pawn> m_pawns;
     private int m_currentPawnIndex;
     private int m_winnerIndex;
     private Step m_currentStep;

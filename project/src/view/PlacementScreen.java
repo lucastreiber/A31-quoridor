@@ -18,8 +18,8 @@ public class PlacementScreen extends JPanel implements BoardObserver {
     private JLabel m_remainingLbl;
     private JButton m_startBtn;
 
-    public PlacementScreen(Controller controller) {
-        m_boardPnl = new BoardPanel(controller);
+    public PlacementScreen(Controller controller, BoardPanel boardPanel) {
+        m_boardPnl = boardPanel;
 
         // We declare our screen components
         JLabel infoLbl = new JLabel("<html>Cliquez sur le plateau <br> pour placer les murs</html>");
@@ -86,7 +86,6 @@ public class PlacementScreen extends JPanel implements BoardObserver {
     public void setGame(Game game) {
         m_game = game;
         m_boardPnl.setGame(game);
-        game.addBoardObserver(this);
         refresh();
         // The board has a new size : the layout must be computed again
         revalidate();

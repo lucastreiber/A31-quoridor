@@ -30,7 +30,7 @@ public abstract class Game {
         if (m_over) {
             return;
         }
-        Pawn pawn = m_pawns.get(m_currentPawnIndex);
+        Pawn pawn = getPawn(m_currentPawnIndex);
         // Different for each game mode
         if (!isValidMove(pawn, target)) {
             return;
@@ -43,7 +43,7 @@ public abstract class Game {
         if (m_over) {
             return;
         }
-        Pawn pawn = m_pawns.get(m_currentPawnIndex);
+        Pawn pawn = getPawn(m_currentPawnIndex);
         // Different for each game mode
         if (!canPlaceWall(pawn, wall)) {
             return;
@@ -60,7 +60,9 @@ public abstract class Game {
         if (m_over) {
             setStep(Step.END);
         } else {
-            m_currentPawnIndex = (m_currentPawnIndex + 1) % m_pawns.size();
+            do {
+                m_currentPawnIndex = (m_currentPawnIndex + 1) % getNbPawns();
+            } while(!canPlay(m_currentPawnIndex));
             notifyCurrentPawn();
         }
     }
@@ -87,7 +89,7 @@ public abstract class Game {
 
     // Subscribes an observer to one pawn only
     public void addPawnObserver(int index, PawnObserver o) {
-        m_pawns.get(index).addObserver(o);
+        getPawn(index).addObserver(o);
     }
 
     private void notifyObserversStep()
@@ -142,7 +144,7 @@ public abstract class Game {
 
 
     public Skin getSkin(int index) {
-        return m_pawns.get(index).getSkin();
+        return getPawn(index).getSkin();
     }
 
     public void addObserver(GameObserver e)
@@ -155,8 +157,8 @@ public abstract class Game {
     }
 
     public void addPawnObserver(PawnObserver o) {
-        for (Pawn pawn : m_pawns) {
-            pawn.addObserver(o);
+        for (int i = 0; i < getNbPawns(); i++) {
+            getPawn(i).addObserver(o);
         }
     }
 
@@ -166,7 +168,13 @@ public abstract class Game {
         }
     }
 
+    public boolean isPawnEaten(int index) {
+        return getPawn(index).isEaten();
+    }
 
+    protected boolean canPlay(int index) {
+        return true;
+    }
 
     protected void afterWallPlaced(Pawn pawn) { }
 
@@ -176,15 +184,15 @@ public abstract class Game {
 
     protected Position getCurrentPawnPosition() {
         // We return a copy of the original Position to preserve the strong encapsulation
-        return new Position(m_pawns.get(m_currentPawnIndex).getPosition());
+        return new Position(getPawn(m_currentPawnIndex).getPosition());
     }
 
     protected Location getCurrentPawnStartLocation() {
-        return m_pawns.get(m_currentPawnIndex).getStartLocation();
+        return getPawn(m_currentPawnIndex).getStartLocation();
     }
 
     protected Location getPawnStartLocation(int index) {
-        return m_pawns.get(index).getStartLocation();
+        return getPawn(index).getStartLocation();
     }
 
     protected boolean hasPathToRow(Position start, int targetRow, Wall testWall) {
@@ -206,25 +214,29 @@ public abstract class Game {
         return m_board.getSize();
     }
 
+    protected Pawn getPawn(int index) {
+        return m_pawns.get(index);
+    }
+
     public int getNbPawns() {
-        return m_pawns.size();
+        return getAllPawn().size();
     }
 
     public Position getPawnPosition(int index) {
         // We return a copy of the original Position to preserve the strong encapsulation
-        return new Position(m_pawns.get(index).getPosition());
+        return new Position(getPawn(index).getPosition());
     }
 
     public int getRemainingWalls(int index) {
-        return m_pawns.get(index).getRemainingWalls();
+        return getPawn(index).getRemainingWalls();
     }
 
     public int getPlacedWalls(int index) {
-        return m_pawns.get(index).getPlacedWalls();
+        return getPawn(index).getPlacedWalls();
     }
 
     public int getNbMoves(int index) {
-        return m_pawns.get(index).getNbMoves();
+        return getPawn(index).getNbMoves();
     }
 
 

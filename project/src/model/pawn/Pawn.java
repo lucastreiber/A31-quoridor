@@ -68,4 +68,13 @@ public abstract class Pawn {
     public int getPlacedWalls()    { return 0; }
 
     public abstract Pawn copy();
+
+    public void resetPosition() {
+        m_position = m_startPosition;
+        notifyPawnMoved();
+    }
+
+    public boolean isEaten() {
+        return false;
+    }
 }

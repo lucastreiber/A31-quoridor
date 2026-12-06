@@ -118,9 +118,11 @@ public class PacManGame extends Game {
     @Override
     public ArrayList<Position> getPossibleMoves(Position current){
         ArrayList<Position> positions = new ArrayList<Position>();
-        if(!m_pacGumEat){
+        if(!(m_turn == Turn.PACMAN && m_pacGumEat)){
             for(Pawn p : m_pawns){
-                positions.add(new Position(p.getPosition()));
+                if (!p.isEaten()) {
+                    positions.add(new Position(p.getPosition()));
+                }
             }
         }
         if(m_turn == Turn.GHOST) {
@@ -131,16 +133,11 @@ public class PacManGame extends Game {
         return m_board.posPossible(new Position(current), positions);
     }
 
-    public void resetRound(){
-        clearPawn();
-        int last = m_gridSize - 1;
-        int middle = m_gridSize / 2;
-        addPawn(new GhostPawn(new Position(last, middle), Location.BOTTOM));   // red ghost
-        addPawn(new GhostPawn(new Position(middle, last), Location.RIGHT));    // pink ghost
-        addPawn(new GhostPawn(new Position(middle, 0), Location.LEFT));        // cyan ghost
-        addPawn(new GhostPawn(new Position(0, middle), Location.TOP));         // orange ghost
-
-        m_pacManPawn = new PacManPawn(new Position(middle, middle), null);
+    public void resetRound() {
+        for (int i = 0; i < getNbPawns(); i++) {
+            getPawn(i).resetPosition();
+        }
+        m_pacGumEat = false;
     }
 
     public void placeStarterWalls(){
@@ -170,5 +167,70 @@ public class PacManGame extends Game {
 
     public int getEatenGums(){
         return INITIAL_PACGUM_NUMBER - m_listSuperPacGum.size();
+    }
+
+    @Override
+    protected Pawn getPawn(int index) {
+        if (index == 0) {
+            return m_pacManPawn;
+        }
+        return m_pawns.get(index - 1);
+    }
+
+    public boolean isGhostOnPacMan() {
+        for (Pawn ghost : m_pawns) {
+            if (!ghost.isEaten() && ghost.getPosition().equals(m_pacManPawn.getPosition())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean justAtePacGum() {
+        Position pac = m_pacManPawn.getPosition();
+        for (int i = 0; i < m_listSuperPacGum.size(); i++) {
+            if (m_listSuperPacGum.get(i).getPosition().equals(pac)) {
+                m_listSuperPacGum.remove(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void updateGhostsLives() {
+        Position pac = m_pacManPawn.getPosition();
+        for (Pawn ghost : m_pawns) {
+            if (ghost.getPosition().equals(pac)) {
+                ((GhostPawn)ghost).setEaten();
+            }
+        }
+    }
+
+    @Override
+    protected boolean canPlay(int index) {
+        return !getPawn(index).isEaten();
+    }
+
+    @Override
+    public void endTurn() {
+        if (getCurrentPawnIndex() == 0) {
+            // Pac-Man just played
+            if (m_pacGumEat) {
+                // That was his boosted move, if he is on a ghost tile, he eat it
+                updateGhostsLives();
+                m_pacGumEat = false;
+            }
+            if (justAtePacGum()) {
+                m_pacGumEat = true;
+            }
+        } else if (isGhostOnPacMan()) {
+            // A ghost caught Pac-Man
+            m_pacManPawn.loseLife();
+            if (getLives() > 0) {
+                resetRound();
+            }
+        }
+        super.endTurn();
+        m_turn = (getCurrentPawnIndex() == 0) ? Turn.PACMAN : Turn.GHOST;
     }
 }

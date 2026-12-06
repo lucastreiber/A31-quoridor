@@ -30,4 +30,9 @@ public class PacManPawn extends Pawn {
     public PacManPawn copy() {
         return new PacManPawn(this);
     }
+
+    public void loseLife() {
+        m_lifes--;
+        notifyPawnStats();
+    }
 }

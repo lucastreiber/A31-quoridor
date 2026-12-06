@@ -10,7 +10,7 @@ import static view.ViewStyle.*;
 
 public abstract class PawnView extends JComponent implements PawnObserver, GameObserver {
 
-    private Game m_game;
+    protected Game m_game;
     protected int m_index;
     private BoardPanel m_board;
 

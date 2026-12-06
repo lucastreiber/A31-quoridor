@@ -170,9 +170,8 @@ package model {
         + movePawn(target : Position)
         + placeWall(wall : Wall)
         # afterWallPlaced(pawn : Pawn)
-        # afterMove(pawn : Pawn)
-        # nextPawnIndex() : int
         + endTurn()
+        # canPlay(index : int) : boolean
         # isOccupied(pos : Position) : boolean
         # setWinner(pawnIndex : int)
         + setStep(step : Step)
@@ -204,9 +203,12 @@ package model {
         # hasPathToCol(start : Position, targetCol : int, testWall : Wall) : boolean
         # isValidWall(wall : Wall) : boolean
         # addPawn(pawn : Pawn)
+        # getPawn(index : int) : Pawn
+        + {abstract} getAllPawn() : ArrayList<Pawn>
         + getBoardSize() : int
         + getNbPawns() : int
         + getPawnPosition(index : int) : Position
+        + isPawnEaten(index : int) : boolean
         + getCurrentPawnIndex() : int
         + isOver() : boolean
         + getWinnerIndex() : int
@@ -236,28 +238,42 @@ package model {
     class PacManGame extends Game
     {
         - {static} NB_WALLS : int
+        - {static} INITIAL_PACGUM_NUMBER : int
         - m_gridSize : int
-        - m_eatenGums : int
+        - m_pacGumEat : boolean
         + <<create>> PacManGame(gridSize : Integer)
         # verifyGameOver()
         # isValidMove(pawn : Pawn, pos : Position) : boolean
         + canPlaceWall(pawn : Pawn, wall : Wall) : boolean
-        # afterMove(pawn : Pawn)
-        # nextPawnIndex() : int
-        - resetRound()
+        + endTurn()
+        # canPlay(index : int) : boolean
+        # getPawn(index : int) : Pawn
+        + getAllPawn() : ArrayList<Pawn>
+        + getPossibleMoves(current : Position) : ArrayList<Position>
+        + resetRound()
         + getRemainingInitialWalls() : int
         + placeInitialWall(wall : Wall)
         + placeFixeWalls()
         + placeRandomWalls()
         + isPacManWinner() : boolean
-        + getSuperPacGumPositions() : List<Position>
+        + isGhostWinner() : boolean
+        + isGhostOnPacMan() : boolean
+        + justAtePacGum() : boolean
+        + updateGhostsLives()
+        + getListSuperPacGum() : ArrayList<SuperPacGum>
         + getLives() : int
         + getEatenGums() : int
+    }
+
+    enum Turn {
+        PACMAN
+        GHOST
     }
 
     class SuperPacGum {
         - m_position : Position
         + <<create>> SuperPacGum(pos : Position)
+        + <<create>> SuperPacGum(other : SuperPacGum)
         + getPosition() : Position
     }
 
@@ -343,7 +359,9 @@ package model {
             - notifyPawnMoved()
             # notifyPawnStats()
             + isGhost() : boolean
+            + isEaten() : boolean
             + {abstract} getSkin() : Skin
+            + {abstract} copy() : Pawn
         }
         class ClassicPawn extends Pawn {
             - m_remainingWalls : int
@@ -355,18 +373,25 @@ package model {
             + getSkin() : Skin
         }
         class GhostPawn extends Pawn {
-            - m_eaten : boolean
+            - m_isEaten : boolean
             + <<create>> GhostPawn(startPosition : Position, startLocation : Location)
-            + setEaten(eaten : boolean)
+            + <<create>> GhostPawn(other : GhostPawn)
+            + setEaten()
             + isEaten() : boolean
+            + isGhost() : boolean
+            + resetPosition()
             + getSkin() : Skin
+            + copy() : GhostPawn
         }
         class PacManPawn extends Pawn {
-            - m_lives : int
+            - {static} INITIAL_LIFE_NUMBER : int
+            - m_lifes : int
             + <<create>> PacManPawn(startPosition : Position, startLocation : Location)
+            + <<create>> PacManPawn(other : PacManPawn)
             + loseLife()
-            + getLives() : int
+            + getLifes() : int
             + getSkin() : Skin
+            + copy() : PacManPawn
         }
         interface PawnObserver <<interface>> {
             + updatePawnMoved()
@@ -426,7 +451,7 @@ BoardPanel *--> "*\n - m_pawnsView" PawnView : "display"
 
 PawnView ..|> PawnObserver
 PawnView ..|> GameObserver
-PawnView o--> "1\n - m_game" Game : "consult"
+PawnView o--> "1\n # m_game" Game : "consult"
 PawnView o--> "1\n - m_board" BoardPanel : "is drawn on"
 ClassicPawnView ..> ViewStyle : "use"
 GhostPawnView ..> ViewStyle : "use"
@@ -456,7 +481,7 @@ GameFactory ..> PacManGame : "create"
 Game o--> "*\n - m_observers" GameObserver : < observe
 Game o--> "1\n - m_currentStep" Step : "current step"
 Game *--> "1\n # m_board" Board : "is played on"
-Game *--> "2..5\n - m_pawns" Pawn : "is played by"
+Game *--> "2..4\n # m_pawns" Pawn : "is played by"
 Game *--> "0..1\n - m_bot" Bot : "share game state"
 Game ..> ActionStrategy : "use"
 Board o--> "*\n - m_walls" Wall : "contains"
@@ -467,12 +492,13 @@ Pawn o--> "1\n - m_position" Position : "is at"
 Pawn o--> "1\n - m_startPosition" Position : "starts at"
 Pawn o--> "1\n - m_startLocation" Location : "starts at"
 ClassicGame ..> ClassicPawn : "use"
-PacManGame ..> PacManPawn : "create"
+PacManGame *--> "1\n - m_pacManPawn" PacManPawn : "is played by"
 PacManGame ..> GhostPawn : "create"
+PacManGame o--> "1\n - m_turn" Turn : "current turn"
 Pawn ..> Skin : "use"
 Pawn o--> "*\n - m_observers" PawnObserver : < observe
 Bot o--> "1\n - m_strategy" ActionStrategy : "select"
 
-PacManGame *--> "0..4\n - m_superPacGums" SuperPacGum : "contains"
+PacManGame *--> "0..4\n - m_listSuperPacGum" SuperPacGum : "contains"
 SuperPacGum o--> "1\n - m_position" Position : "is at"
 @enduml

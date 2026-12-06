@@ -12,7 +12,10 @@ public class GhostPawnView extends PawnView {
 
     @Override
     public void draw(Graphics g, int x, int y, int size) {
-        Image image = ViewStyle.GHOST_PAWN_IMAGES[m_index % ViewStyle.GHOST_PAWN_IMAGES.length];
+        if (m_game.isPawnEaten(m_index)) {
+            return;
+        }
+        Image image = ViewStyle.GHOST_PAWN_IMAGES[(m_index -1) % ViewStyle.GHOST_PAWN_IMAGES.length];
         g.drawImage(image, x, y, size, size, null);
     }
 

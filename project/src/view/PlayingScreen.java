@@ -15,10 +15,10 @@ public class PlayingScreen extends  JPanel {
     private BoardPanel m_boardPnl;
     private InfoPanel m_infoPnl;
 
-    public PlayingScreen(Controller controller)
+    public PlayingScreen(Controller controller, BoardPanel boardPanel, InfoPanel infoPanel)
     {
-        m_boardPnl = new BoardPanel(controller);
-        m_infoPnl = new InfoPanel();
+        m_boardPnl = boardPanel;
+        m_infoPnl = infoPanel;
 
         // The block : info panel on the left, board on the right, at their preferred size
         JPanel content = new JPanel(new BorderLayout());
@@ -31,8 +31,6 @@ public class PlayingScreen extends  JPanel {
     }
 
     public void setGame(Game game) {
-        m_boardPnl.setGame(game);
-        m_infoPnl.setGame(game);
         // The info panel is a third of the board's width : 25 % / 75 % when the window is packed
         Dimension board = m_boardPnl.getPreferredSize();
         m_infoPnl.setPreferredSize(new Dimension(board.width / 3, board.height));

@@ -10,10 +10,7 @@ public final class ViewStyle {
     public static final Dimension BUTTON_SIZE = new Dimension(250, 45);
     public static final Color SELECTED_COLOR = new Color(20, 160, 80);
     public static final Color[] CLASSIC_PAWN_COLORS = {Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW};
-    // The image of the ghost
-    private Image m_ghostImage;
-    // The image of the pac-man
-    private Image m_pacManImage;
+    public static final Image PACMAN_IMAGE = loadImage("/images/pacman.png");
     public static final Image[] GHOST_PAWN_IMAGES = {loadImage("/images/red_ghost.png"), loadImage("/images/blue_ghost.png"), loadImage("/images/green_ghost.png"), loadImage("/images/pink_ghost.png")};
 
     // This class is for utility only : nobody needs to create a ViewStyle object

@@ -85,6 +85,11 @@ public abstract class Game {
         notifyObserversStep();
     }
 
+    // Subscribes an observer to one pawn only
+    public void addPawnObserver(int index, PawnObserver o) {
+        m_pawns.get(index).addObserver(o);
+    }
+
     private void notifyObserversStep()
     {
         // We loop over a copy : an observer may subscribe while being notified
@@ -101,7 +106,7 @@ public abstract class Game {
         return false;
     }
 
-    // The three methods below are redefined in PacMan game and are use by the Placement Screen
+    // The four methods below are redefined in PacMan game and are use by the Placement Screen
     public int getRemainingInitialWalls() {
         return 0;
     }
@@ -147,6 +152,8 @@ public abstract class Game {
             o.updateCurrentPawn();
         }
     }
+
+
 
     protected void afterWallPlaced(Pawn pawn) { }
 

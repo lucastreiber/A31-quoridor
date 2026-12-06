@@ -4,13 +4,11 @@ import controller.Controller;
 import model.*;
 import model.pawn.PawnObserver;
 
-import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-
-import static view.ViewStyle.*;
+import java.util.ArrayList;
 
 public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, GameObserver {
 
@@ -22,16 +20,16 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
     private static final int GAP = 10;
     // Margin top
     private static final int MARGIN = 50;
-    // The image of the pac-man
-    private Image m_pacManImage;
-
+    private PawnViewFactory m_pawnFactory = new PawnViewFactory();
 
 
     private Game m_game;
     private Controller m_controller;
+    private ArrayList<PawnView> m_pawnsView = new ArrayList<>();
 
     public BoardPanel(Controller controller) {
         m_controller = controller;
+        setLayout(null);
 
         addMouseListener(new MouseAdapter() {
             @Override
@@ -54,11 +52,6 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
             }
         });
 
-        try {
-            m_pacManImage = ImageIO.read(getClass().getResource("/images/pacman.png"));
-        } catch (Exception e) {
-            m_pacManImage = null;
-        }
     }
 
     // Called when the user clicks on the board.
@@ -142,13 +135,16 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         else {
             m_tileSize = 39;
         }
-        game.addObserver(this);
-        game.addBoardObserver(this);
-        game.addPawnObserver(this);
 
         int n = game.getBoardSize();
         int side = n * m_tileSize + (n - 1) * GAP + 2 * MARGIN;
         setPreferredSize(new Dimension(side, side));
+        for(int i = 0; i < game.getNbPawns(); i++) {
+
+            PawnView pv = m_pawnFactory.create(game, i, this);
+            m_pawnsView.add(pv);
+            add(pv);
+        }
         repaint();
     }
 
@@ -180,48 +176,19 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
             g.setColor(new Color(255, 220, 0, 160));
             drawWall(g, m_hoverWall);
         }
+    }
 
-        // We draw the pawns
-        for (int i = 0; i < m_game.getNbPawns(); i++) {
-            Position p = m_game.getPawnPosition(i);
-            int px = x(p.getCol()) + 8;
-            int py = y(p.getRow()) + 8;
-            int size = m_tileSize - 16;
+    public int getTileSize() {
+        return m_tileSize;
+    }
 
-            Skin skin = m_game.getSkin(i);
-            switch(skin) {
-                case GHOST_SKIN :
-                    g.drawImage(GHOST_PAWN_IMAGES[i % GHOST_PAWN_IMAGES.length], px, py, size, size, null);
-                    break;
-                case PACMAN_SKIN :
-                    g.drawImage(m_pacManImage, px, py, size, size, null);
-                    break;
-                case CLASSIC_SKIN:
-                    g.setColor(CLASSIC_PAWN_COLORS[i % CLASSIC_PAWN_COLORS.length]);
-                    g.fillOval(px, py, size, size);
-                    break;
-            }
-
-            // The pawn that has to play gets a thick black outline
-            if (m_game.getStep() == Step.PLAYING && i == m_game.getCurrentPawnIndex()) {
-                Graphics2D g2 = (Graphics2D) g;
-                g2.setColor(Color.BLACK);
-                g2.setStroke(new BasicStroke(3));
-                if (skin == Skin.CLASSIC_SKIN) {
-                    g2.drawOval(px, py, size, size);
-                } else {
-                    // Around an image : a rounded square, a bit bigger than the image
-                    g2.drawRoundRect(px - 3, py - 3, size + 6, size + 6, 12, 12);
-                }
-                // Back to the normal thickness
-                g2.setStroke(new BasicStroke(1));
-            }
-        }
+    public ArrayList<PawnView> getPawnsView() {
+        return m_pawnsView;
     }
 
     // These methods return pixel coordinates of the top-left corner of a tile
-    private int x(int col) { return MARGIN + col * (m_tileSize + GAP); }
-    private int y(int row) { return MARGIN + row * (m_tileSize + GAP); }
+    public int x(int col) { return MARGIN + col * (m_tileSize + GAP); }
+    public int y(int row) { return MARGIN + row * (m_tileSize + GAP); }
 
     // These methods are for notifications receipt : we just repaint the board
     public void updateWallPlaced(Wall wall) { repaint(); }

@@ -23,7 +23,6 @@ public class InfoPanel extends JPanel implements PawnObserver {
 
     public void setGame(Game game) {
         m_game = game;
-        game.addPawnObserver(this);
 
         // We rebuild the panel : the number of players may change from one game to another
         removeAll();
@@ -40,7 +39,7 @@ public class InfoPanel extends JPanel implements PawnObserver {
 
         for (int i = 0; i < nbPlayers; i++) {
             m_nameLabels[i] = new JLabel("Joueur " + (i + 1));
-            m_nameLabels[i].setForeground(CLASSIC_PAWN_COLORS[i]);
+            m_nameLabels[i].setForeground(CLASSIC_PAWN_COLORS[i % CLASSIC_PAWN_COLORS.length]);
             m_nameLabels[i].setFont(new Font("Segoe UI", Font.BOLD, 20));
 
             m_remainingWallsLabels[i] = new JLabel();

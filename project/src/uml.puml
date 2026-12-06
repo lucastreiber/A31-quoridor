@@ -12,22 +12,15 @@ class Main
 package view {
     class MainWindow extends javax.swing.JFrame {
         + <<create>> MainWindow(controller : Controller)
-        + setGame(game : Game)
-        + updateStep(step : Step)
-        + updateCurrentPawn()
-        + updateGumEaten()
-        + updateLifeLost()
-        - showScreen(screen : JPanel)
-        + showConfigScreen()
+        + showScreen(screen : JPanel)
     }
     class ViewStyle <<final>> {
         + {static} DEFAULT_COLOR : Color
         + {static} BUTTON_SIZE : Dimension
         + {static} SELECTED_COLOR : Color
         + {static} CLASSIC_PAWN_COLORS : Color[]
+        + {static} PACMAN_IMAGE : Image
         + {static} GHOST_PAWN_IMAGES : Image[]
-        - m_ghostImage : Image
-        - m_pacManImage : Image
         - <<create>> ViewStyle()
         + {static} customizeButtons(myList : JButton[])
         + {static} setButtonEnabled(btn : JButton, enabled : boolean)
@@ -55,14 +48,14 @@ package view {
     class PlacementScreen extends javax.swing.JPanel {
         - m_remainingLbl : JLabel
         - m_startBtn : JButton
-        + <<create>> PlacementScreen(controller : Controller)
+        + <<create>> PlacementScreen(controller : Controller, boardPanel : BoardPanel)
         + setGame(game : Game)
         - refresh()
         + updateWallPlaced(wall : Wall)
         + updateWallsCleared()
     }
     class PlayingScreen extends javax.swing.JPanel {
-        + <<create>> PlayingScreen(controller : Controller)
+        + <<create>> PlayingScreen(controller : Controller, boardPanel : BoardPanel, infoPanel : InfoPanel)
         + setGame(game : Game)
     }
     class InfoPanel extends javax.swing.JPanel {
@@ -80,15 +73,16 @@ package view {
         - m_tileSize : int
         - {static} GAP : int
         - {static} MARGIN : int
-        - m_pacManImage : Image
         + <<create>> BoardPanel(controller : Controller)
         - handleClick(x : int, y : int)
         - wallAt(x : int, y : int) : Wall
         - drawWall(g : Graphics, wall : Wall)
         + setGame(game : Game)
         # paintComponent(g : Graphics)
-        - x(col : int) : int
-        - y(row : int) : int
+        + getTileSize() : int
+        + getPawnsView() : ArrayList<PawnView>
+        + x(col : int) : int
+        + y(row : int) : int
         + updateWallPlaced(wall : Wall)
         + updateWallsCleared()
         + updatePawnMoved()
@@ -102,6 +96,38 @@ package view {
         - m_winnerLbl : JLabel
         + <<create>> EndScreen(controller : Controller)
         + setGame(game : Game)
+    }
+    abstract class PawnView <<abstract>> extends javax.swing.JComponent {
+        # m_index : int
+        + <<create>> PawnView(game : Game, index : int, board : BoardPanel)
+        # paintComponent(g : Graphics)
+        + {abstract} draw(g : Graphics, x : int, y : int, size : int)
+        + {abstract} drawStroke(g2 : Graphics2D, x : int, y : int, size : int)
+        + updatePosition()
+        + updatePawnMoved()
+        + updatePawnStats()
+        + updateCurrentPawn()
+        + updateStep(step : Step)
+        + updateGumEaten()
+        + updateLifeLost()
+    }
+    class ClassicPawnView extends PawnView {
+        + <<create>> ClassicPawnView(game : Game, index : int, boardPanel : BoardPanel)
+        + draw(g : Graphics, x : int, y : int, size : int)
+        + drawStroke(g2 : Graphics2D, x : int, y : int, size : int)
+    }
+    class GhostPawnView extends PawnView {
+        + <<create>> GhostPawnView(game : Game, index : int, boardPanel : BoardPanel)
+        + draw(g : Graphics, x : int, y : int, size : int)
+        + drawStroke(g2 : Graphics2D, x : int, y : int, size : int)
+    }
+    class PacManPawnView extends PawnView {
+        + <<create>> PacManPawnView(game : Game, index : int, boardPanel : BoardPanel)
+        + draw(g : Graphics, x : int, y : int, size : int)
+        + drawStroke(g2 : Graphics2D, x : int, y : int, size : int)
+    }
+    class PawnViewFactory {
+        + create(game : Game, index : int, board : BoardPanel) : PawnView
     }
 }
 
@@ -120,6 +146,10 @@ package controller {
         + clearWalls()
         + restart()
         + quit()
+        + updateCurrentPawn()
+        + updateStep(step : Step)
+        + updateGumEaten()
+        + updateLifeLost()
     }
 }
 
@@ -161,6 +191,7 @@ package model {
         + addObserver(e : GameObserver)
         + addBoardObserver(o : BoardObserver)
         + addPawnObserver(o : PawnObserver)
+        + addPawnObserver(index : int, o : PawnObserver)
         - notifyCurrentPawn()
         # notifyGumEaten()
         # notifyLifeLost()
@@ -363,24 +394,19 @@ Main ..> Controller : "create"
 Main ..> MainWindow : "create"
 
 ' --- view ---
-MainWindow ..|> GameObserver
-MainWindow o--> "1\n - m_game" Game : "consult"
-MainWindow *--> "1\n - m_configScreen" ConfigScreen
-MainWindow *--> "1\n - m_placementScreen" PlacementScreen
-MainWindow *--> "1\n - m_playingScreen" PlayingScreen
-MainWindow *--> "1\n - m_endScreen" EndScreen
 
 ConfigScreen o--> "1\n - m_controller" Controller : "use"
 PlacementScreen ..> Controller : "use"
 EndScreen o--> "1\n - m_controller" Controller : "use"
 
 PlacementScreen ..|> BoardObserver
-PlacementScreen *--> "1\n - m_boardPnl" BoardPanel
+PlacementScreen o--> "1\n - m_boardPnl" BoardPanel
 PlacementScreen o--> "1\n - m_game" Game : "consult"
 PlacementScreen ..> ViewStyle : "use"
 
-PlayingScreen *--> "1\n - m_boardPnl" BoardPanel
-PlayingScreen *--> "1\n - m_infoPnl" InfoPanel
+PlayingScreen o--> "1\n - m_boardPnl" BoardPanel
+PlayingScreen o--> "1\n - m_infoPnl" InfoPanel
+PlayingScreen ..> Controller : "use"
 
 InfoPanel ..|> PawnObserver
 InfoPanel o--> "1\n - m_game" Game : "consult"
@@ -395,10 +421,29 @@ BoardPanel *--> "0..1\n - m_hoverWall" Wall : "preview"
 EndScreen ..> Game : "use"
 EndScreen ..> ViewStyle : "use"
 ConfigScreen ..> ViewStyle : "use"
-BoardPanel ..> ViewStyle : "use"
-BoardPanel ..> Skin : "use"
+BoardPanel *--> "1\n - m_pawnFactory" PawnViewFactory : "use"
+BoardPanel *--> "*\n - m_pawnsView" PawnView : "display"
+
+PawnView ..|> PawnObserver
+PawnView ..|> GameObserver
+PawnView o--> "1\n - m_game" Game : "consult"
+PawnView o--> "1\n - m_board" BoardPanel : "is drawn on"
+ClassicPawnView ..> ViewStyle : "use"
+GhostPawnView ..> ViewStyle : "use"
+PacManPawnView ..> ViewStyle : "use"
+PawnViewFactory ..> ClassicPawnView : "create"
+PawnViewFactory ..> GhostPawnView : "create"
+PawnViewFactory ..> PacManPawnView : "create"
+PawnViewFactory ..> Skin : "use"
 
 ' --- controller ---
+Controller ..|> GameObserver
+Controller ..> ConfigScreen : "create"
+Controller ..> PlacementScreen : "create"
+Controller ..> PlayingScreen : "create"
+Controller ..> EndScreen : "create"
+Controller ..> BoardPanel : "create"
+Controller ..> InfoPanel : "create"
 Controller o--> "1\n - m_window" MainWindow : "use"
 Controller o--> "1\n - m_game" Game : "modify"
 Controller *--> "1\n - m_factory" GameFactory : "use"

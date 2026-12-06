@@ -67,4 +67,5 @@ public abstract class Pawn {
     public int getRemainingWalls() { return 0; }
     public int getPlacedWalls()    { return 0; }
 
+    public abstract Pawn copy();
 }

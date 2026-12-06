@@ -1,14 +1,11 @@
 package model;
 
 import model.pawn.PacManPawn;
-import model.pawn.ClassicPawn;
 import model.pawn.GhostPawn;
-import model.pawn.PacManPawn;
 import model.pawn.Pawn;
 import java.util.Random;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class PacManGame extends Game {
 
@@ -28,13 +25,15 @@ public class PacManGame extends Game {
         m_listSuperPacGum.add(new SuperPacGum(new Position(1, super.getBoardSize()-2)));
         m_listSuperPacGum.add(new SuperPacGum(new Position(super.getBoardSize()-2,1)));
         m_listSuperPacGum.add(new SuperPacGum(new Position(super.getBoardSize()-2, super.getBoardSize()-2)));
-        m_turn = Turn.PACMAN;
         m_pacGumEat = false;
+        m_turn = Turn.PACMAN;
+
         m_gridSize = gridSize;
         int last = gridSize - 1;
         int middle = gridSize / 2;
 
-        addPawn(new PacManPawn(new Position(middle, middle), null));
+        m_pacManPawn = new PacManPawn(new Position(middle, middle), null);
+
         addPawn(new GhostPawn(new Position(last, middle), Location.BOTTOM));   // red ghost
         addPawn(new GhostPawn(new Position(middle, last), Location.RIGHT));    // pink ghost
         addPawn(new GhostPawn(new Position(middle, 0), Location.LEFT));        // cyan ghost
@@ -49,15 +48,14 @@ public class PacManGame extends Game {
         }
     }
 
-    //Pas fini il faut encore voir s'il y a des murs sur le chemin
-    protected boolean isValidMove(Pawn pawn, Position newPos) {
-        ArrayList<Position> posPawn = new ArrayList<Position>();
+    public ArrayList<Pawn> getAllPawn(){
+        ArrayList<Pawn> allPawn = new ArrayList<Pawn>();
+        allPawn.add(m_pacManPawn.copy());
         for(Pawn p : m_pawns){
-            posPawn.add(new Position(p.getPosition()));
+            allPawn.add(p.copy());
         }
-        return m_board.posPossible(pawn.getPosition(), posPawn).contains(newPos);
+        return allPawn;
     }
-
 
     @Override
     public int getRemainingInitialWalls() {
@@ -117,12 +115,32 @@ public class PacManGame extends Game {
         }
     }
 
-    protected void afterMove(Pawn pawn){
-
+    @Override
+    public ArrayList<Position> getPossibleMoves(Position current){
+        ArrayList<Position> positions = new ArrayList<Position>();
+        if(!m_pacGumEat){
+            for(Pawn p : m_pawns){
+                positions.add(new Position(p.getPosition()));
+            }
+        }
+        if(m_turn == Turn.GHOST) {
+            for (SuperPacGum spg : m_listSuperPacGum) {
+                positions.add(new Position(spg.getPosition()));
+            }
+        }
+        return m_board.posPossible(new Position(current), positions);
     }
 
     public void resetRound(){
+        clearPawn();
+        int last = m_gridSize - 1;
+        int middle = m_gridSize / 2;
+        addPawn(new GhostPawn(new Position(last, middle), Location.BOTTOM));   // red ghost
+        addPawn(new GhostPawn(new Position(middle, last), Location.RIGHT));    // pink ghost
+        addPawn(new GhostPawn(new Position(middle, 0), Location.LEFT));        // cyan ghost
+        addPawn(new GhostPawn(new Position(0, middle), Location.TOP));         // orange ghost
 
+        m_pacManPawn = new PacManPawn(new Position(middle, middle), null);
     }
 
     public void placeStarterWalls(){

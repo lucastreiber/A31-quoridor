@@ -32,50 +32,12 @@ public class ClassicGame extends Game {
         }
     }
 
-    protected boolean isValidMove(Pawn pawn, Position target) {
-        return getPossibleMoves(pawn.getPosition()).contains(target);
-    }
-
-    public ArrayList<Position> getPossibleMoves(Position current) {
-
-        ArrayList<Position> moves = new ArrayList<>();
-        // up, down, left, right
-        int[][] classicDirections = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-
-        for(int[] d : classicDirections) {
-            Position neighbour = new Position(current.getRow() + d[0], current.getCol() + d[1]);
-
-            // The position is outside the board or a wall is in it's way : we continue
-            if(!isInside(neighbour) || isBlocked(current, neighbour)) {
-                continue;
-            }
-
-            if(!isOccupied(neighbour))
-            {
-                // Simple move
-                moves.add(neighbour);
-            } else {
-                // A pawn is here, we try to jump over it
-                Position behind = new Position(neighbour.getRow() + d[0], neighbour.getCol() + d[1]);
-                if(canReach(neighbour, behind)) {
-                    // we can jump over the pawn and reach the tile behind it
-                    moves.add(behind);
-                }
-                else {
-                    // A wall, a pawn or the edge of the board behind the neighbour : we try to move diagonally
-                    // The two directions perpendicular to d, to go around the jumped pawn
-                    int[][] perpendicularDirections = {{d[1], d[0]}, {-d[1], -d[0]}};
-                    for (int[] s : perpendicularDirections) {
-                        Position side = new Position(neighbour.getRow() + s[0], neighbour.getCol() + s[1]);
-                        if (canReach(neighbour, side)) {
-                            // Diagonal jump
-                            moves.add(side);
-                        }
-                    }
-                }
-            }
+    public ArrayList<Pawn> getAllPawn(){
+        ArrayList<Pawn> allPawn = new ArrayList<Pawn>();
+        for(Pawn p : m_pawns){
+            allPawn.add(p.copy());
         }
-        return moves;
+        return allPawn;
     }
 
     public boolean canReach(Position from, Position to) {

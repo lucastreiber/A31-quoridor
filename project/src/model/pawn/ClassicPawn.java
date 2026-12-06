@@ -15,6 +15,12 @@ public class ClassicPawn extends Pawn{
         m_placedWalls = 0;
     }
 
+    public ClassicPawn(ClassicPawn other){
+        super(other.getPosition(), other.getStartLocation());
+        m_remainingWalls = other.m_remainingWalls;
+        m_placedWalls = other.m_placedWalls;
+    }
+
     @Override
     public int getRemainingWalls() {
         return m_remainingWalls;
@@ -34,5 +40,9 @@ public class ClassicPawn extends Pawn{
     @Override
     public Skin getSkin() {
         return Skin.CLASSIC_SKIN;
+    }
+
+    public ClassicPawn copy() {
+        return new ClassicPawn(this);
     }
 }

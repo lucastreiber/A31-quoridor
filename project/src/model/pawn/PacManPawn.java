@@ -13,6 +13,11 @@ public class PacManPawn extends Pawn {
         m_lifes = INITIAL_LIFE_NUMBER;
     }
 
+    public PacManPawn(PacManPawn other){
+        super(other.getPosition(), other.getStartLocation());
+        m_lifes = other.m_lifes;
+    }
+
     public int getLifes(){
         return m_lifes;
     }
@@ -20,5 +25,9 @@ public class PacManPawn extends Pawn {
     @Override
     public Skin getSkin() {
         return Skin.PACMAN_SKIN;
+    }
+
+    public PacManPawn copy() {
+        return new PacManPawn(this);
     }
 }

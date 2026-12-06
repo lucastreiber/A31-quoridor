@@ -95,7 +95,20 @@ public abstract class Game {
 
     // Methods that are different for each game mode
     protected abstract void verifyGameOver();
-    protected abstract boolean isValidMove(Pawn pawn, Position target);
+
+    protected boolean isValidMove(Pawn pawn, Position newPos) {
+        return getPossibleMoves(pawn.getPosition()).contains(newPos);
+    }
+
+    public ArrayList<Position> getPossibleMoves(Position current){
+        ArrayList<Position> posPawn = new ArrayList<Position>();
+        for(Pawn p : m_pawns){
+            posPawn.add(new Position(p.getPosition()));
+        }
+        return m_board.posPossible(new Position(current), posPawn);
+    }
+
+    public abstract ArrayList<Pawn> getAllPawn();
 
     public boolean canPlaceWall(Pawn pawn, Wall wall) {
         return false;
@@ -180,6 +193,7 @@ public abstract class Game {
     }
 
     protected void addPawn(Pawn pawn) {m_pawns.add(pawn);}
+    protected void clearPawn(){m_pawns.clear();}
 
     public int getBoardSize() {
         return m_board.getSize();
@@ -220,8 +234,4 @@ public abstract class Game {
     }
 
     public List<Wall> getWalls() {return m_board.getWalls();}
-
-    public Board getBoard(){
-
-    }
 }

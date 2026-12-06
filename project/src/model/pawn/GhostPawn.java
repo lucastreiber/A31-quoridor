@@ -10,8 +10,16 @@ public class GhostPawn extends Pawn {
         super(startPosition, startLocation);
     }
 
+    public GhostPawn(GhostPawn other){
+        super(other.getPosition(),other.getStartLocation());
+    }
+
     @Override
     public Skin getSkin() {
         return Skin.GHOST_SKIN;
+    }
+
+    public GhostPawn copy() {
+        return new GhostPawn(this);
     }
 }

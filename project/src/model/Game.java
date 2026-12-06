@@ -225,10 +225,6 @@ public abstract class Game {
         return m_currentPawnIndex;
     }
 
-    public boolean isOver() {
-        return m_over;
-    }
-
     public int getWinnerIndex() {
         return m_winnerIndex;
     }

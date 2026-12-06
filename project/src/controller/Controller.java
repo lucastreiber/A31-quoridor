@@ -60,6 +60,7 @@ public class Controller {
 
     public void startPacMan() {
 
+        m_game.setStep(Step.PLAYING);
     }
 
     public void clearWalls() {

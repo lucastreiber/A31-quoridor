@@ -1,11 +1,7 @@
 package view;
 
 import controller.Controller;
-import model.BoardObserver;
 import model.Game;
-import model.GameObserver;
-import model.Wall;
-import model.pawn.PawnObserver;
 
 import javax.swing.*;
 import java.awt.*;

@@ -101,6 +101,10 @@ public class Controller implements GameObserver {
                     m_game.addPawnObserver(i, pawnViews.get(i));
                     m_game.addObserver(pawnViews.get(i));
                 }
+                ArrayList<SuperPacGumView> spgViews = boardPanel.getSPGView();
+                for (int i = 0; i < spgViews.size(); i++) {
+                    m_game.addSPGObserver(i, spgViews.get(i));
+                }
                 m_window.showScreen(playingScreen);
             }
             case END -> {

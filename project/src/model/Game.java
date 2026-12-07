@@ -60,9 +60,11 @@ public abstract class Game {
         if (m_over) {
             setStep(Step.END);
         } else {
-            do {
-                m_currentPawnIndex = (m_currentPawnIndex + 1) % getNbPawns();
-            } while(!canPlay(m_currentPawnIndex));
+            if(!canReplay()) {
+                do {
+                    m_currentPawnIndex = (m_currentPawnIndex + 1) % getNbPawns();
+                } while(!canPlay(m_currentPawnIndex));
+            }
             notifyCurrentPawn();
         }
     }
@@ -147,6 +149,17 @@ public abstract class Game {
         return getPawn(index).getSkin();
     }
 
+    public Position getSPGPosition(int index) {
+        return null;
+    }
+
+    public int getNbSPG() {
+        return 0;
+    }
+
+    public void addSPGObserver(int index, SuperPacGumObserver o) {}
+    public boolean isSPGEaten(int index) { return false; }
+
     public void addObserver(GameObserver e)
     {
         m_observers.add(e);
@@ -175,6 +188,8 @@ public abstract class Game {
     protected boolean canPlay(int index) {
         return true;
     }
+
+    protected boolean canReplay() {return false;}
 
     protected void afterWallPlaced(Pawn pawn) { }
 

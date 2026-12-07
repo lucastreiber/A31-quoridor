@@ -48,6 +48,11 @@ public class PacManGame extends Game {
         }
     }
 
+    @Override
+    protected boolean canReplay() {
+        return m_turn == Turn.PACMAN && m_pacGumEat;
+    }
+
     public ArrayList<Pawn> getAllPawn(){
         ArrayList<Pawn> allPawn = new ArrayList<Pawn>();
         allPawn.add(m_pacManPawn.copy());
@@ -55,6 +60,11 @@ public class PacManGame extends Game {
             allPawn.add(p.copy());
         }
         return allPawn;
+    }
+
+    @Override
+    public Position getSPGPosition(int index) {
+        return m_listSuperPacGum.get(index).getPosition();
     }
 
     @Override
@@ -127,7 +137,9 @@ public class PacManGame extends Game {
         }
         if(m_turn == Turn.GHOST) {
             for (SuperPacGum spg : m_listSuperPacGum) {
-                positions.add(new Position(spg.getPosition()));
+                if (!spg.isEaten()) {
+                    positions.add(new Position(spg.getPosition()));
+                }
             }
         }
         return m_board.posPossible(new Position(current), positions);
@@ -166,7 +178,13 @@ public class PacManGame extends Game {
     }
 
     public int getEatenGums(){
-        return INITIAL_PACGUM_NUMBER - m_listSuperPacGum.size();
+        int nb = 0;
+        for (SuperPacGum spg : m_listSuperPacGum) {
+            if (spg.isEaten()) {
+                nb++;
+            }
+        }
+        return nb;
     }
 
     @Override
@@ -175,6 +193,21 @@ public class PacManGame extends Game {
             return m_pacManPawn;
         }
         return m_pawns.get(index - 1);
+    }
+
+    @Override
+    public int getNbSPG() {
+        return INITIAL_PACGUM_NUMBER;
+    }
+
+    @Override
+    public void addSPGObserver(int index, SuperPacGumObserver o) {
+        m_listSuperPacGum.get(index).addObserver(o);
+    }
+
+    @Override
+    public boolean isSPGEaten(int index) {
+        return m_listSuperPacGum.get(index).isEaten();
     }
 
     public boolean isGhostOnPacMan() {
@@ -189,9 +222,13 @@ public class PacManGame extends Game {
     public boolean justAtePacGum() {
         Position pac = m_pacManPawn.getPosition();
         for (int i = 0; i < m_listSuperPacGum.size(); i++) {
-            if (m_listSuperPacGum.get(i).getPosition().equals(pac)) {
-                m_listSuperPacGum.remove(i);
-                return true;
+            SuperPacGum spg = m_listSuperPacGum.get(i);
+            if(!spg.isEaten())
+            {
+                if(spg.getPosition().equals(pac)) {
+                    spg.setEaten();
+                    return true;
+                }
             }
         }
         return false;

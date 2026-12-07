@@ -26,6 +26,7 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
     private Game m_game;
     private Controller m_controller;
     private ArrayList<PawnView> m_pawnsView = new ArrayList<>();
+    private ArrayList<SuperPacGumView> m_spgView = new ArrayList<>();
 
     public BoardPanel(Controller controller) {
         m_controller = controller;
@@ -145,6 +146,12 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
             m_pawnsView.add(pv);
             add(pv);
         }
+        for(int i = 0; i < game.getNbSPG(); i++) {
+
+            SuperPacGumView spgv = new SuperPacGumView(game, i, this);
+            m_spgView.add(spgv);
+            add(spgv);
+        }
         repaint();
     }
 
@@ -184,6 +191,10 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
 
     public ArrayList<PawnView> getPawnsView() {
         return m_pawnsView;
+    }
+
+    public ArrayList<SuperPacGumView> getSPGView() {
+        return m_spgView;
     }
 
     // These methods return pixel coordinates of the top-left corner of a tile

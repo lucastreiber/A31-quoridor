@@ -254,21 +254,26 @@ public class Board {
     }
 
     public boolean lineOfSight(Position pacman, Position ghost){
-        Orientation o;
         if(pacman.isOnTheSameRow(ghost)) {
-            o = HORIZONTAL;
+            int from = Math.min(ghost.getCol(), pacman.getCol());
+            int to = Math.max(ghost.getCol(), pacman.getCol());
+            for(int i = from; i < to; i ++) {
+                // Same row : between the tiles i and i + 1, the wall space is at column 2 * i + 1
+                if(m_wallGrid[2 * pacman.getRow()][2 * i + 1]) {
+                    return false;
+                }
+            }
         } else if (pacman.isOnTheSameCol(ghost)) {
-            o = VERTICAL;
+            int from = Math.min(ghost.getRow(), pacman.getRow());
+            int to = Math.max(ghost.getRow(), pacman.getRow());
+            for(int i = from; i < to; i ++) {
+                // Same column : between the tiles i and i + 1, the wall space is at row 2 * i + 1
+                if(m_wallGrid[2* i + 1][2 * pacman.getCol()]) {
+                    return false;
+                }
+            }
         }else{
             return false;
-        }
-
-        for(int i = 0; i < m_gridSize - 1; i += 2){
-            if(o == HORIZONTAL && m_wallGrid[pacman.getRow()][i]){
-                return false;
-            }else if(m_wallGrid[i][pacman.getCol()]){
-                return false;
-            }
         }
         return true;
     }

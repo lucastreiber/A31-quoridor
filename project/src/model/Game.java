@@ -117,6 +117,10 @@ public abstract class Game {
         return m_board.posPossible(new Position(current), posPawn);
     }
 
+    public int getLives() {return 0;}
+
+    public int getEatenGums() {return 0;}
+
     public abstract ArrayList<Pawn> getAllPawn();
 
     public boolean canPlaceWall(Pawn pawn, Wall wall) {
@@ -158,6 +162,7 @@ public abstract class Game {
     }
 
     public void addSPGObserver(int index, SuperPacGumObserver o) {}
+
     public boolean isSPGEaten(int index) { return false; }
 
     public void addObserver(GameObserver e)

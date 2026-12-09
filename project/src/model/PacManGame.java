@@ -14,6 +14,8 @@ public class PacManGame extends Game {
     private PacManPawn m_pacManPawn;
     private Turn m_turn;
     private boolean m_pacGumEat;
+    private int m_pacManRemainingStep;
+    private boolean m_boostNextTurn;
 
     private static final int NB_WALLS = 6;
     private int m_gridSize;
@@ -38,6 +40,8 @@ public class PacManGame extends Game {
         addPawn(new GhostPawn(new Position(middle, last), Location.RIGHT));    // pink ghost
         addPawn(new GhostPawn(new Position(middle, 0), Location.LEFT));        // cyan ghost
         addPawn(new GhostPawn(new Position(0, middle), Location.TOP));         // orange ghost
+
+        m_pacManRemainingStep = 2;
     }
 
     protected void verifyGameOver() {
@@ -50,7 +54,7 @@ public class PacManGame extends Game {
 
     @Override
     protected boolean canReplay() {
-        return m_turn == Turn.PACMAN && m_pacGumEat;
+        return (m_turn == Turn.PACMAN && m_pacManRemainingStep > 0) || m_boostNextTurn;
     }
 
     public ArrayList<Pawn> getAllPawn(){
@@ -173,10 +177,12 @@ public class PacManGame extends Game {
         return copy;
     }
 
+    @Override
     public int getLives(){
         return m_pacManPawn.getLifes();
     }
 
+    @Override
     public int getEatenGums(){
         int nb = 0;
         for (SuperPacGum spg : m_listSuperPacGum) {
@@ -252,13 +258,18 @@ public class PacManGame extends Game {
     public void endTurn() {
         if (getCurrentPawnIndex() == 0) {
             // Pac-Man just played
+            m_pacManRemainingStep --;
             if (m_pacGumEat) {
-                // That was his boosted move, if he is on a ghost tile, he eat it
+                // Pac-Man is boosted, if he is on a ghost tile, he eat it
                 updateGhostsLives();
-                m_pacGumEat = false;
             }
             if (justAtePacGum()) {
-                m_pacGumEat = true;
+                // The boosted move is coming next turn
+                m_boostNextTurn = true;
+            }
+            if (m_pacManRemainingStep == 0) {
+                // End of PacMan turn = end of boost
+                m_pacGumEat = false;
             }
         } else if (isGhostOnPacMan()) {
             // A ghost caught Pac-Man
@@ -269,5 +280,11 @@ public class PacManGame extends Game {
         }
         super.endTurn();
         m_turn = (getCurrentPawnIndex() == 0) ? Turn.PACMAN : Turn.GHOST;
+        // Begining of a new PacMan turn
+        if (m_turn == Turn.PACMAN && m_pacManRemainingStep == 0) {
+            m_pacGumEat = m_boostNextTurn;
+            m_boostNextTurn = false;
+            m_pacManRemainingStep = m_pacGumEat ? 3 : 2;
+        }
     }
 }

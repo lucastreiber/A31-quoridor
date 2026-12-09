@@ -9,6 +9,7 @@ public class Controller implements GameObserver {
 
     private Game m_game;
     private GameFactory m_factory;
+    private InfoPanel m_infoPanel;
     private MainWindow m_window;
 
     public Controller() {
@@ -25,6 +26,7 @@ public class Controller implements GameObserver {
     {
         m_game = m_factory.createClassic(nbPlayer, gridSize, nbWalls, againstBot);
         m_game.addObserver(this);
+        m_infoPanel = new ClassicInfoPanel();
         m_game.setStep(Step.PLAYING);
     }
 
@@ -32,6 +34,10 @@ public class Controller implements GameObserver {
     {
         m_game = m_factory.createPacMan(gridSize);
         m_game.addObserver(this);
+        m_infoPanel = new PacManInfoPanel();
+        for(int i = 0; i < m_game.getNbSPG(); i++) {
+            m_game.addSPGObserver(i, (SuperPacGumObserver) m_infoPanel);
+        }
         m_game.setStep(Step.PLACEMENT);
     }
 
@@ -87,14 +93,13 @@ public class Controller implements GameObserver {
             }
             case PLAYING -> {
                 BoardPanel boardPanel = new BoardPanel(this);
-                InfoPanel infoPanel = new InfoPanel();
                 m_game.addBoardObserver(boardPanel);
                 m_game.addPawnObserver(boardPanel);
                 m_game.addObserver(boardPanel);
                 boardPanel.setGame(m_game);
-                m_game.addPawnObserver(infoPanel);
-                infoPanel.setGame(m_game);
-                PlayingScreen playingScreen = new PlayingScreen(this, boardPanel, infoPanel);
+                m_game.addPawnObserver(m_infoPanel);
+                m_infoPanel.setGame(m_game);
+                PlayingScreen playingScreen = new PlayingScreen(this, boardPanel, m_infoPanel);
                 playingScreen.setGame(m_game);
                 ArrayList<PawnView> pawnViews = boardPanel.getPawnsView();
                 for (int i = 0; i < pawnViews.size(); i++) {

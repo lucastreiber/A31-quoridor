@@ -64,4 +64,10 @@ public final class ViewStyle {
         m_currentGhostIndex = next;
         return ret;
     }
+
+    // Called before creating the pawn views : player 1 is always red, the first ghost always the same
+    public static void resetPawnStyles() {
+        m_currentColorIndex = 0;
+        m_currentGhostIndex = 0;
+    }
 }

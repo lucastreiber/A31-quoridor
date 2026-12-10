@@ -1,16 +1,11 @@
 package model.pawn;
 
-import model.Location;
-import model.Position;
-import model.Skin;
-
-import java.awt.*;
+import model.board.Position;
 
 public class ClassicPawn extends Pawn{
 
     private int m_remainingWalls;
     private int m_placedWalls;
-    private Color m_color;
 
     public ClassicPawn(Position startPosition, Location startLocation, int nbWalls) {
         super(startPosition, startLocation);
@@ -22,7 +17,6 @@ public class ClassicPawn extends Pawn{
         super(other.getPosition(), other.getStartLocation());
         m_remainingWalls = other.m_remainingWalls;
         m_placedWalls = other.m_placedWalls;
-        m_color = other.m_color;
     }
 
     @Override
@@ -48,15 +42,5 @@ public class ClassicPawn extends Pawn{
 
     public ClassicPawn copy() {
         return new ClassicPawn(this);
-    }
-
-    @Override
-    public void setColor(Color color) {
-        m_color = color;
-    }
-
-    @Override
-    public Color getColor() {
-        return m_color;
     }
 }

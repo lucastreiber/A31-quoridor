@@ -1,10 +1,7 @@
 package model.pawn;
 
-import model.Location;
-import model.Position;
-import model.Skin;
+import model.board.Position;
 
-import java.awt.*;
 import java.util.ArrayList;
 
 public abstract class Pawn {
@@ -87,12 +84,4 @@ public abstract class Pawn {
     public boolean getHasToPlay() {
         return m_hasToPlay;
     }
-
-    public void setColor(Color color) {}
-
-    public Color getColor() {return null;};
-
-    public void setIcon(Image image) {}
-
-    public Image getIcon() {return null;}
 }

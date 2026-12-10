@@ -2,11 +2,10 @@
 skinparam style strictuml
 skinparam classAttributeIconSize 0
 skinparam classFontStyle Bold
-hide enum methods
+hide empty members
 
-class Main
-{
-    +{static}main(args : String[])
+class Main {
+    + {static} main(args : String[*])
 }
 
 package view {
@@ -14,120 +13,162 @@ package view {
         + <<create>> MainWindow(controller : Controller)
         + showScreen(screen)
     }
+
     class ViewStyle <<final>> {
-        + {static} DEFAULT_COLOR : Color
-        + {static} SELECTED_COLOR : Color
-        + {static} CLASSIC_PAWN_COLORS : Color[]
-        + {static} PACMAN_IMAGE : Image
-        + {static} GHOST_PAWN_IMAGES : Image[]
+        - m_currentColorIndex : Integer
+        - m_currentGhostIndex : Integer
         - <<create>> ViewStyle()
-        + {static} loadImage(path : String) : Image
+        + {static} loadImage(path : String)
+        + {static} getNextClassicColor()
+        + {static} getNextGhostIcon()
+        + {static} resetPawnStyles()
     }
-    class ConfigScreen {
-        - m_nbPlayers : Integer
-        - m_gridSize : Integer
-        - m_nbWalls : Integer
-        - m_againstBot : Boolean
-        + <<create>> ConfigScreen(controller : Controller)
-        - initModeChoice()
-        - initClassicSettings()
-        - initPacManSettings()
-        - updatePlayButton()
-        + reset()
+
+    package panel {
+        class BoardPanel {
+            - m_needPreview : Boolean
+            - m_tileSize : Integer
+            + <<create>> BoardPanel(controller : Controller, needPreview : Boolean)
+            - handleClick(x : Integer, y : Integer)
+            - wallAt(x : Integer, y : Integer) : Wall
+            - drawWall(wall : Wall)
+            + setGame(game : Game)
+            + getTileSize() : Integer
+            + x(col : Integer) : Integer
+            + y(row : Integer) : Integer
+            + updateWallPlaced(wall : Wall)
+            + updateWallsCleared()
+            + updatePawnMoved()
+            + updatePawnStats()
+            + updateCurrentPawn()
+            + updatePlacement()
+            + updatePlaying()
+            + updateEnd()
+        }
+
+        package infoPanel {
+            abstract class InfoPanel <<abstract>> {
+                + <<create>> InfoPanel()
+                + {abstract} setGame(game : Game)
+                # {abstract} refresh()
+                + updatePawnMoved()
+                + updatePawnStats()
+            }
+
+            class ClassicInfoPanel extends InfoPanel {
+                + <<create>> ClassicInfoPanel()
+                + setGame(game : Game)
+                # refresh()
+            }
+
+            class PacManInfoPanel extends InfoPanel {
+                + <<create>> PacManInfoPanel()
+                + setGame(game : Game)
+                # refresh()
+                + updateVisibility()
+            }
+        }
     }
-    class PlacementScreen {
-        + <<create>> PlacementScreen(controller : Controller, boardPanel : BoardPanel)
-        + setGame(game : Game)
-        - refresh()
-        + updateWallPlaced(wall : Wall)
-        + updateWallsCleared()
+
+    package pawnView {
+        abstract class PawnView <<abstract>> {
+            + <<create>> PawnView(game : Game, pawn : Pawn, board : BoardPanel)
+            + {abstract} draw(x : Integer, y : Integer, size : Integer)
+            + {abstract} drawStroke(x : Integer, y : Integer, size : Integer)
+            + updatePosition()
+            + updatePawnMoved()
+            + updatePawnStats()
+            + updateCurrentPawn()
+            + updatePlacement()
+            + updatePlaying()
+            + updateEnd()
+        }
+
+        class ClassicPawnView extends PawnView {
+            + <<create>> ClassicPawnView(game : Game, pawn : Pawn, boardPanel : BoardPanel)
+            + draw(x : Integer, y : Integer, size : Integer)
+            + drawStroke(x : Integer, y : Integer, size : Integer)
+            + setColor(color)
+            + getColor()
+        }
+
+        class GhostPawnView extends PawnView {
+            + <<create>> GhostPawnView(game : Game, pawn : Pawn, boardPanel : BoardPanel)
+            + draw(x : Integer, y : Integer, size : Integer)
+            + drawStroke(x : Integer, y : Integer, size : Integer)
+            + setIcon(image)
+            + getIcon()
+        }
+
+        class PacManPawnView extends PawnView {
+            + <<create>> PacManPawnView(game : Game, pawn : Pawn, boardPanel : BoardPanel)
+            + draw(x : Integer, y : Integer, size : Integer)
+            + drawStroke(x : Integer, y : Integer, size : Integer)
+        }
+
+        class PawnViewFactory {
+            + create(game : Game, pawn : Pawn, board : BoardPanel) : PawnView
+        }
     }
-    class PlayingScreen {
-        + <<create>> PlayingScreen(controller : Controller, boardPanel : BoardPanel, infoPanel : InfoPanel)
-        + setGame(game : Game)
+
+    package screen {
+        class ConfigScreen {
+            - m_nbPlayers : Integer
+            - m_gridSize : Integer
+            - m_nbWalls : Integer
+            - m_againstBot : Boolean
+            + <<create>> ConfigScreen(controller : Controller)
+            - initModeChoice()
+            - initClassicSettings()
+            - initPacManSettings()
+            - updatePlayButton()
+        }
+
+        class PlacementScreen {
+            + <<create>> PlacementScreen(controller : Controller, boardPanel : BoardPanel)
+            + setGame(game : Game)
+            - refresh()
+            + updateWallPlaced(wall : Wall)
+            + updateWallsCleared()
+        }
+
+        class PlayingScreen {
+            + <<create>> PlayingScreen(controller : Controller, boardPanel : BoardPanel, infoPanel : InfoPanel)
+            + setGame(game : Game)
+        }
+
+        package endScreen {
+            abstract class EndScreen <<abstract>> {
+                + <<create>> EndScreen(controller : Controller)
+                + {abstract} setGame(game : Game)
+                + {abstract} display()
+            }
+
+            class ClassicEndScreen extends EndScreen {
+                + <<create>> ClassicEndScreen(controller : Controller)
+                + setGame(game : Game)
+                + display()
+            }
+
+            class PacManEndScreen extends EndScreen {
+                + <<create>> PacManEndScreen(controller : Controller)
+                + setGame(game : Game)
+                + display()
+            }
+        }
     }
-    abstract class InfoPanel <<abstract>> {
-        + <<create>> InfoPanel()
-        + {abstract} setGame(game : Game)
-        # {abstract} refresh()
-        + updatePawnMoved()
-        + updatePawnStats()
-    }
-    class ClassicInfoPanel extends InfoPanel {
-        + <<create>> ClassicInfoPanel()
-        + setGame(game : Game)
-        # refresh()
-    }
-    class PacManInfoPanel extends InfoPanel {
-        + <<create>> PacManInfoPanel()
-        + setGame(game : Game)
-        # refresh()
-        + updateVisibility()
-    }
-    class BoardPanel {
-        - m_tileSize : int
-        - {static} GAP : int
-        - {static} MARGIN : int
-        + <<create>> BoardPanel(controller : Controller)
-        - handleClick(x : int, y : int)
-        - wallAt(x : int, y : int) : Wall
-        - drawWall(wall : Wall)
-        + setGame(game : Game)
-        + getTileSize() : int
-        + getPawnsView() : ArrayList<PawnView>
-        + getSPGView() : ArrayList<SuperPacGumView>
-        + x(col : int) : int
-        + y(row : int) : int
-        + updateWallPlaced(wall : Wall)
-        + updateWallsCleared()
-        + updatePawnMoved()
-        + updatePawnStats()
-        + updateCurrentPawn()
-        + updateStep(step : Step)
-    }
-    class EndScreen {
-        + <<create>> EndScreen(controller : Controller)
-        + setGame(game : Game)
-    }
-    abstract class PawnView <<abstract>> {
-        # m_index : int
-        + <<create>> PawnView(game : Game, index : int, board : BoardPanel)
-        + {abstract} draw(x : int, y : int, size : int)
-        + {abstract} drawStroke(x : int, y : int, size : int)
-        + updatePosition()
-        + updatePawnMoved()
-        + updatePawnStats()
-        + updateCurrentPawn()
-        + updateStep(step : Step)
-    }
-    class ClassicPawnView extends PawnView {
-        + <<create>> ClassicPawnView(game : Game, index : int, boardPanel : BoardPanel)
-        + draw(x : int, y : int, size : int)
-        + drawStroke(x : int, y : int, size : int)
-    }
-    class GhostPawnView extends PawnView {
-        + <<create>> GhostPawnView(game : Game, index : int, boardPanel : BoardPanel)
-        + draw(x : int, y : int, size : int)
-        + drawStroke(x : int, y : int, size : int)
-    }
-    class PacManPawnView extends PawnView {
-        + <<create>> PacManPawnView(game : Game, index : int, boardPanel : BoardPanel)
-        + draw(x : int, y : int, size : int)
-        + drawStroke(x : int, y : int, size : int)
-    }
-    class PawnViewFactory {
-        + create(game : Game, index : int, board : BoardPanel) : PawnView
-    }
-    class SuperPacGumView {
-        - m_index : int
-        + <<create>> SuperPacGumView(game : Game, index : int, board : BoardPanel)
-        + updateVisibility()
+
+    package superPacGumView {
+        class SuperPacGumView {
+            + <<create>> SuperPacGumView(game : Game, spg : SuperPacGum, board : BoardPanel)
+            + updateVisibility()
+        }
     }
 }
 
 package controller {
-    class Controller
-    {
+    class Controller {
+        - m_needWallsPreview : Boolean
         + <<create>> Controller()
         + setWindow(window : MainWindow)
         + classicCreation(nbPlayer : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
@@ -141,158 +182,156 @@ package controller {
         + restart()
         + quit()
         + updateCurrentPawn()
-        + updateStep(step : Step)
+        + updatePlacement()
+        + updatePlaying()
+        + updateEnd()
+        - createBoardViews(boardPanel : BoardPanel)
     }
 }
 
 package model {
+    package game {
+        class GameFactory {
+            + <<create>> GameFactory()
+            + createClassic(nbPlayer : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean) : Game
+            + createPacMan(gridSize : Integer) : Game
+        }
 
-    class GameFactory {
-        + <<create>> GameFactory()
-        + createClassic(nbPlayer : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean) : Game
-        + createPacMan(gridSize : Integer) : Game
-    }
-
-    package game{
-        abstract class Game <<abstract>>
-        {
-            - m_currentPawnIndex : int
-            - m_winnerIndex : int
-            - m_over : boolean
+        abstract class Game <<abstract>> {
+            # m_currentPawnIndex : Integer
+            - m_winnerIndex : Integer
+            - m_over : Boolean
             # <<create>> Game(gridSize : Integer)
             + movePawn(target : Position)
             + placeWall(wall : Wall)
             # afterWallPlaced(pawn : Pawn)
             + endTurn()
-            # canPlay(index : int) : boolean
-            # canReplay() : boolean
-            # isOccupied(pos : Position) : boolean
-            # setWinner(pawnIndex : int)
+            # canPlay(index : Integer) : Boolean
+            # canReplay() : Boolean
+            # isOccupied(pos : Position) : Boolean
+            # setWinner(pawnIndex : Integer)
             + setStep(step : Step)
-            - notifyObserversStep()
+            - notifyObserversPlacement()
+            - notifyObserversPlaying()
+            - notifyObserversEnd()
+            - notifyCurrentPawn()
             # {abstract} verifyGameOver()
-            # isValidMove(pawn : Pawn, newPos : Position) : boolean
-            + getPossibleMoves(current : Position) : ArrayList<Position>
-            + {abstract} getAllPawn() : ArrayList<Pawn>
-            + canPlaceWall(pawn : Pawn, wall : Wall) : boolean
-            + getRemainingInitialWalls() : int
+            # isValidMove(pawn : Pawn, newPos : Position) : Boolean
+            + getPossibleMoves(current : Position) : Position[*]
+            + {abstract} getAllPawn() : Pawn[*]
+            + canPlaceWall(pawn : Pawn, wall : Wall) : Boolean
+            + getRemainingInitialWalls() : Integer
             + placeInitialWall(wall : Wall)
             + placeFixeWalls()
             + placeRandomWalls()
             + clearWalls()
-            + getNbWalls() : int
-            + getStep() : Step
-            + getSkin(index : int) : Skin
-            + getLives() : int
-            + getEatenGums() : int
-            + getSPGPosition(index : int) : Position
-            + getNbSPG() : int
-            + isSPGEaten(index : int) : boolean
+            + getNbWalls() : Integer
+            + getIsPlacement() : Boolean
+            + getIsPlaying() : Boolean
+            + getLives() : Integer
+            + getEatenGums() : Integer
+            + getNbPacManDeath() : Integer
+            + getSPG(index : Integer) : SuperPacGum
+            + getNbSPG() : Integer
             + addObserver(e : GameObserver)
             + addBoardObserver(o : BoardObserver)
             + addPawnObserver(o : PawnObserver)
-            + addPawnObserver(index : int, o : PawnObserver)
-            + addSPGObserver(index : int, o : SuperPacGumObserver)
-            - notifyCurrentPawn()
-            # isInside(pos : Position) : boolean
-            # isBlocked(from : Position, to : Position) : boolean
+            + addPawnObserver(index : Integer, o : PawnObserver)
+            + addSPGObserver(index : Integer, o : SuperPacGumObserver)
+            # isInside(pos : Position) : Boolean
+            # isBlocked(from : Position, to : Position) : Boolean
             # getCurrentPawnPosition() : Position
             # getCurrentPawnStartLocation() : Location
-            # getPawnStartLocation(index : int) : Location
-            # hasPathToRow(start : Position, targetRow : int, testWall : Wall) : boolean
-            # hasPathToCol(start : Position, targetCol : int, testWall : Wall) : boolean
-            # isValidWall(wall : Wall) : boolean
+            # getPawnStartLocation(index : Integer) : Location
+            # hasPathToRow(start : Position, targetRow : Integer, testWall : Wall) : Boolean
+            # hasPathToCol(start : Position, targetCol : Integer, testWall : Wall) : Boolean
+            # isValidWall(wall : Wall) : Boolean
             # addPawn(pawn : Pawn)
-            # clearPawn()
-            # getPawn(index : int) : Pawn
-            + getBoardSize() : int
-            + getNbPawns() : int
-            + getPawnPosition(index : int) : Position
-            + isPawnEaten(index : int) : boolean
-            + getCurrentPawnIndex() : int
-            + getWinnerIndex() : int
-            + getWalls() : List<Wall>
-            + getRemainingWalls(index : int) : int
-            + getPlacedWalls(index : int) : int
-            + getNbMoves(index : int) : int
+            + getPawn(index : Integer) : Pawn
+            + getBoardSize() : Integer
+            + getNbPawns() : Integer
+            + getPawnPosition(index : Integer) : Position
+            + getCurrentPawnIndex() : Integer
+            + getWinnerIndex() : Integer
+            + getWalls() : Wall[*]
+            + getRemainingWalls(index : Integer) : Integer
+            + getPlacedWalls(index : Integer) : Integer
+            + getNbMoves(index : Integer) : Integer
         }
 
         class ClassicGame extends Game {
             - m_nbPlayers : Integer
             + <<create>> ClassicGame(nbPlayers : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
             # verifyGameOver()
-            + getAllPawn() : ArrayList<Pawn>
-            + canReach(from : Position, to : Position) : boolean
-            + canPlaceWall(pawn : Pawn, wall : Wall) : boolean
-            + hasReachedGoal(pos : Position, start : Location) : boolean
-            + hasPathToGoal(pawnIndex : int, testWall : Wall) : boolean
+            + getAllPawn() : Pawn[*]
+            + canPlaceWall(pawn : Pawn, wall : Wall) : Boolean
+            + hasReachedGoal(pos : Position, start : Location) : Boolean
+            + hasPathToGoal(pawnIndex : Integer, testWall : Wall) : Boolean
             # afterWallPlaced(pawn : Pawn)
         }
-        class PacManGame extends Game
-        {
-            - {static} NB_WALLS : int
-            - {static} INITIAL_PACGUM_NUMBER : int
-            - m_gridSize : int
-            - m_pacGumEat : boolean
-            - m_pacManRemainingStep : int
-            - m_boostNextTurn : boolean
+
+        class PacManGame extends Game {
+            - m_pacGumEat : Boolean
+            - m_pacManRemainingStep : Integer
+            - m_ghostRemainingStep : Integer
+            - m_boostNextTurn : Boolean
             + <<create>> PacManGame(gridSize : Integer)
             # verifyGameOver()
-            # canReplay() : boolean
+            # canReplay() : Boolean
             + endTurn()
-            # canPlay(index : int) : boolean
-            # getPawn(index : int) : Pawn
-            + getAllPawn() : ArrayList<Pawn>
-            + getPossibleMoves(current : Position) : ArrayList<Position>
+            # canPlay(index : Integer) : Boolean
+            + getPawn(index : Integer) : Pawn
+            + getAllPawn() : Pawn[*]
+            + getPossibleMoves(current : Position) : Position[*]
+            + isValidWall(wall : Wall) : Boolean
             + resetRound()
-            + getRemainingInitialWalls() : int
+            + getRemainingInitialWalls() : Integer
             + placeInitialWall(wall : Wall)
             + placeFixeWalls()
             + placeRandomWalls()
-            + placeStarterWalls()
-            + isPacManWinner() : boolean
-            + isGhostWinner() : boolean
-            + isGhostOnPacMan() : boolean
-            + justAtePacGum() : boolean
+            + isPacManWinner() : Boolean
+            + isGhostWinner() : Boolean
+            + isGhostOnPacMan() : Boolean
+            + justAtePacGum() : Boolean
             + updateGhostsLives()
-            + getListSuperPacGum() : ArrayList<SuperPacGum>
-            + getLives() : int
-            + getEatenGums() : int
-            + getSPGPosition(index : int) : Position
-            + getNbSPG() : int
-            + isSPGEaten(index : int) : boolean
-            + addSPGObserver(index : int, o : SuperPacGumObserver)
+            + getLives() : Integer
+            + getNbPacManDeath() : Integer
+            + getEatenGums() : Integer
+            + getSPG(index : Integer) : SuperPacGum
+            + getNbSPG() : Integer
+            + addSPGObserver(index : Integer, o : SuperPacGumObserver)
         }
 
-        enum Turn {
+        enum Turn <<enumerate>> {
             PACMAN
             GHOST
         }
 
-        enum Step {
+        enum Step <<enumerate>> {
             PLACEMENT
             PLAYING
             END
         }
 
-        interface GameObserver <<interface>>
-        {
+        interface GameObserver <<interface>> {
             + updateCurrentPawn()
-            + updateStep(step : Step)
+            + updatePlacement()
+            + updatePlaying()
+            + updateEnd()
         }
     }
 
-    package superPacGum{
+    package superPacGum {
         class SuperPacGum {
-            - m_isEaten : boolean
+            - m_isEaten : Boolean
             + <<create>> SuperPacGum(pos : Position)
-            + <<create>> SuperPacGum(other : SuperPacGum)
             + getPosition() : Position
             + setEaten()
-            + isEaten() : boolean
+            + isEaten() : Boolean
             + addObserver(o : SuperPacGumObserver)
             - notifySPGVisibility()
         }
+
         interface SuperPacGumObserver <<interface>> {
             + updateVisibility()
         }
@@ -301,227 +340,230 @@ package model {
     package board {
         class Board {
             - m_gridSize : Integer
-            - m_wallGrid : boolean[][]
             + <<create>> Board(gridSize : Integer)
-            + <<create>> Board(other : Board)
             + addWall(wall : Wall)
-            + isInside(pos : Position) : boolean
-            + isBlocked(current : Position, target : Position) : boolean
-            + isValidWall(wall : Wall) : boolean
-            + hasPathToRow(start : Position, targetRow : int, testWall : Wall) : boolean
-            + hasPathToCol(start : Position, targetCol : int, testWall : Wall) : boolean
-            - setWallSpaces(wall : Wall, value : boolean)
+            + isInside(pos : Position) : Boolean
+            + isBlocked(current : Position, target : Position) : Boolean
+            + isValidWall(wall : Wall) : Boolean
+            + hasPathToRow(start : Position, targetRow : Integer, testWall : Wall) : Boolean
+            + hasPathToCol(start : Position, targetCol : Integer, testWall : Wall) : Boolean
+            + hasPathToPos(start : Position, targetPos : Position, testWall : Wall) : Boolean
+            - setWallSpaces(wall : Wall, value : Boolean)
             + addObserver(e : BoardObserver)
             - notifyWallPlaced(wall : Wall)
             - notifyWallsCleared()
             + getSize() : Integer
-            + getNbWalls() : int
+            + getNbWalls() : Integer
             + clearWalls()
-            + getWalls() : List<Wall>
-            + lineOfSight(pacman : Position, ghost : Position) : boolean
-            + posPossible(current : Position, posPawn : ArrayList<Position>) : ArrayList<Position>
-            # isOccupied(pos : Position, posPawn : ArrayList<Position>) : boolean
-            + canReach(from : Position, to : Position, posPawn : ArrayList<Position>) : boolean
+            + getWalls() : Wall[*]
+            + lineOfSight(pacman : Position, ghost : Position) : Boolean
+            + posPossible(current : Position, posPawn : Position[*]) : Position[*]
+            # isOccupied(pos : Position, posPawn : Position[*]) : Boolean
+            + canReach(from : Position, to : Position, posPawn : Position[*]) : Boolean
         }
+
         interface BoardObserver <<interface>> {
             + updateWallPlaced(wall : Wall)
             + updateWallsCleared()
         }
+
         class Wall {
             + <<create>> Wall(pos : Position, ori : Orientation)
             + <<create>> Wall(other : Wall)
             + getPosition() : Position
-            + getRow() : int
-            + getCol() : int
+            + getRow() : Integer
+            + getCol() : Integer
             + getOrientation() : Orientation
         }
 
         class Position <<final>> {
-            - m_row : int {readOnly}
-            - m_col : int {readOnly}
-            + <<create>> Position(row : int, col : int)
+            - m_row : Integer
+            - m_col : Integer
+            + <<create>> Position(row : Integer, col : Integer)
             + <<create>> Position(other : Position)
-            + equals(o : Object) : boolean
-            + isNeighbour(target : Position) : boolean
-            + isOnTheSameRow(other : Position) : boolean
-            + isOnTheSameCol(other : Position) : boolean
-            + getDistance(other : Position) : double
-            + getRow() : int
-            + getCol() : int
+            + equals(o) : Boolean
+            + isOnTheSameRow(other : Position) : Boolean
+            + isOnTheSameCol(other : Position) : Boolean
+            + getRow() : Integer
+            + getCol() : Integer
         }
-        enum Orientation {
+
+        enum Orientation <<enumerate>> {
             HORIZONTAL
             VERTICAL
         }
     }
 
-
     package pawn {
-        abstract class Pawn <<abstract>>
-        {
-            - m_nbMoves : int
+        abstract class Pawn <<abstract>> {
+            - m_nbMoves : Integer
+            - m_hasToPlay : Boolean
             + <<create>> Pawn(startPosition : Position, startLocation : Location)
             + moveTo(target : Position)
             + resetPosition()
             + getPosition() : Position
             + getStartLocation() : Location
-            + getNbMoves() : int
-            + getRemainingWalls() : int
-            + getPlacedWalls() : int
+            + getNbMoves() : Integer
+            + getRemainingWalls() : Integer
+            + getPlacedWalls() : Integer
             + addObserver(e : PawnObserver)
             - notifyPawnMoved()
             # notifyPawnStats()
-            + isGhost() : boolean
-            + isEaten() : boolean
+            + isEaten() : Boolean
+            + setHasToPlay(bool : Boolean)
+            + getHasToPlay() : Boolean
             + {abstract} getSkin() : Skin
             + {abstract} copy() : Pawn
         }
+
         class ClassicPawn extends Pawn {
-            - m_remainingWalls : int
-            - m_placedWalls : int
-            + <<create>> ClassicPawn(startPosition : Position, startLocation : Location, nbWalls : int)
+            - m_remainingWalls : Integer
+            - m_placedWalls : Integer
+            + <<create>> ClassicPawn(startPosition : Position, startLocation : Location, nbWalls : Integer)
             + <<create>> ClassicPawn(other : ClassicPawn)
             + useWall()
-            + getRemainingWalls() : int
-            + getPlacedWalls() : int
+            + getRemainingWalls() : Integer
+            + getPlacedWalls() : Integer
             + getSkin() : Skin
             + copy() : ClassicPawn
         }
+
         class GhostPawn extends Pawn {
-            - m_isEaten : boolean
+            - m_isEaten : Boolean
             + <<create>> GhostPawn(startPosition : Position, startLocation : Location)
             + <<create>> GhostPawn(other : GhostPawn)
             + setEaten()
-            + isEaten() : boolean
-            + isGhost() : boolean
+            + isEaten() : Boolean
             + resetPosition()
             + getSkin() : Skin
             + copy() : GhostPawn
         }
+
         class PacManPawn extends Pawn {
-            - {static} INITIAL_LIFE_NUMBER : int
-            - m_lifes : int
+            - m_lifes : Integer
             + <<create>> PacManPawn(startPosition : Position, startLocation : Location)
             + <<create>> PacManPawn(other : PacManPawn)
             + loseLife()
-            + getLifes() : int
+            + getLifes() : Integer
+            + getNbDeath() : Integer
             + getSkin() : Skin
             + copy() : PacManPawn
         }
+
         interface PawnObserver <<interface>> {
             + updatePawnMoved()
             + updatePawnStats()
         }
 
-        enum Location {
+        enum Location <<enumerate>> {
             TOP
             RIGHT
             BOTTOM
             LEFT
         }
 
-        enum Skin {
+        enum Skin <<enumerate>> {
             GHOST_SKIN
             PACMAN_SKIN
-            SUPER_PAC_GUM_SKIN
             CLASSIC_SKIN
         }
     }
 }
 
 ' --- Main ---
-Main ..> Controller : "create"
-Main ..> MainWindow : "create"
+Main ..left..> Controller : <<create>>
+Main ..down..> MainWindow : <<create>>
 
 ' --- view ---
+MainWindow ..> Controller : <<use>>
 
-MainWindow ..> Controller : "use"
-
-ConfigScreen o--> "1\n - m_controller" Controller : "use"
-PlacementScreen ..> Controller : "use"
-EndScreen o--> "1\n - m_controller" Controller : "use"
+ConfigScreen "1" o--> "1\n-m_controller" Controller : uses >
+ConfigScreen ..> ViewStyle : <<use>>
 
 PlacementScreen ..|> BoardObserver
-PlacementScreen o--> "1\n - m_boardPnl" BoardPanel
-PlacementScreen o--> "1\n - m_game" Game : "consult"
-PlacementScreen ..> ViewStyle : "use"
+PlacementScreen ..> Controller : <<use>>
+PlacementScreen "1" o--> "1\n-m_boardPnl" BoardPanel : displays >
+PlacementScreen "1" o--> "1\n-m_game" Game : observes >
+PlacementScreen ..> ViewStyle : <<use>>
 
-PlayingScreen o--> "1\n - m_boardPnl" BoardPanel
-PlayingScreen o--> "1\n - m_infoPnl" InfoPanel
-PlayingScreen ..> Controller : "use"
+PlayingScreen "1" o--> "1\n-m_boardPnl" BoardPanel : displays >
+PlayingScreen "1" o--> "1\n-m_infoPnl" InfoPanel : displays >
+PlayingScreen ..> Controller : <<use>>
 
 InfoPanel ..|> PawnObserver
-InfoPanel o--> "1\n # m_game" Game : "consult"
-InfoPanel ..> ViewStyle : "use"
+InfoPanel "1" o--> "1\n#m_game" Game : observes >
+InfoPanel ..> ViewStyle : <<use>>
 PacManInfoPanel ..|> SuperPacGumObserver
+
+EndScreen "1" o--> "1\n-m_controller" Controller : uses >
+EndScreen ..> Game : <<use>>
+EndScreen ..> ViewStyle : <<use>>
 
 BoardPanel ..|> GameObserver
 BoardPanel ..|> BoardObserver
 BoardPanel ..|> PawnObserver
-BoardPanel o--> "1\n - m_controller" Controller : "use"
-BoardPanel o--> "1\n - m_game" Game : "consult"
-BoardPanel *--> "0..1\n - m_hoverWall" Wall : "preview"
-EndScreen ..> Game : "use"
-EndScreen ..> ViewStyle : "use"
-ConfigScreen ..> ViewStyle : "use"
-BoardPanel *--> "1\n - m_pawnFactory" PawnViewFactory : "use"
-BoardPanel *--> "*\n - m_pawnsView" PawnView : "display"
-BoardPanel *--> "*\n - m_spgView" SuperPacGumView : "display"
+BoardPanel "1" o--> "1\n-m_controller" Controller : uses >
+BoardPanel "1" o--> "1\n-m_game" Game : observes >
+BoardPanel "1" *--> "0..1\n-m_hoverWall" Wall : previews >
 
 PawnView ..|> PawnObserver
 PawnView ..|> GameObserver
-PawnView o--> "1\n # m_game" Game : "consult"
-PawnView o--> "1\n - m_board" BoardPanel : "is drawn on"
-ClassicPawnView ..> ViewStyle : "use"
-GhostPawnView ..> ViewStyle : "use"
-PacManPawnView ..> ViewStyle : "use"
-PawnViewFactory ..> ClassicPawnView : "create"
-PawnViewFactory ..> GhostPawnView : "create"
-PawnViewFactory ..> PacManPawnView : "create"
-PawnViewFactory ..> Skin : "use"
+PawnView "1" o--> "1\n#m_game" Game : observes >
+PawnView "1" o--> "1\n#m_pawn" Pawn : observes >
+PawnView "1" o--> "1\n-m_board" BoardPanel : draws on >
+ClassicPawnView ..> ViewStyle : <<use>>
+GhostPawnView ..> ViewStyle : <<use>>
+PacManPawnView ..> ViewStyle : <<use>>
+PawnViewFactory ..> ClassicPawnView : <<create>>
+PawnViewFactory ..> GhostPawnView : <<create>>
+PawnViewFactory ..> PacManPawnView : <<create>>
+PawnViewFactory ..> Skin : <<use>>
 
 SuperPacGumView ..|> SuperPacGumObserver
-SuperPacGumView o--> "1\n - m_game" Game : "consult"
-SuperPacGumView ..> BoardPanel : "is drawn on"
+SuperPacGumView "1" o--> "1\n-m_spg" SuperPacGum : observes >
+SuperPacGumView ..> BoardPanel : <<use>>
 
 ' --- controller ---
 Controller ..|> GameObserver
-Controller ..> ConfigScreen : "create"
-Controller ..> PlacementScreen : "create"
-Controller ..> PlayingScreen : "create"
-Controller ..> EndScreen : "create"
-Controller ..> BoardPanel : "create"
-Controller ..> ClassicInfoPanel : "create"
-Controller ..> PacManInfoPanel : "create"
-Controller o--> "1\n - m_infoPanel" InfoPanel : "use"
-Controller o--> "1\n - m_window" MainWindow : "use"
-Controller o--> "1\n - m_game" Game : "modify"
-Controller *--> "1\n - m_factory" GameFactory : "use"
+Controller ..> ConfigScreen : <<create>>
+Controller ..> PlacementScreen : <<create>>
+Controller ..> PlayingScreen : <<create>>
+Controller ..> BoardPanel : <<create>>
+Controller ..> SuperPacGumView : <<create>>
+Controller ..> ClassicInfoPanel : <<create>>
+Controller ..> PacManInfoPanel : <<create>>
+Controller ..> ClassicEndScreen : <<create>>
+Controller ..> PacManEndScreen : <<create>>
+Controller "1" o--> "1\n-m_infoPanel" InfoPanel : manages >
+Controller "1" o--> "1\n-m_endScreen" EndScreen : manages >
+Controller "1" o--> "1\n-m_window" MainWindow : controls >
+Controller "1" o-left-> "1\n-m_game" Game : controls >
+Controller "1" *-down-> "1\n-m_factory" GameFactory : owns >
+Controller "1" *--> "1\n-m_pawnFactory" PawnViewFactory : owns >
+Controller ..> ViewStyle : <<use>>
 
 ' --- model ---
+GameFactory ..> ClassicGame : <<create>>
+GameFactory ..> PacManGame : <<create>>
 
-GameFactory ..> ClassicGame : "create"
-GameFactory ..> PacManGame : "create"
-
-Game o--> "*\n - m_observers" GameObserver : < observe
-Game o--> "1\n - m_currentStep" Step : "current step"
-Game *--> "1\n # m_board" Board : "is played on"
-Game *--> "2..4\n # m_pawns" Pawn : "is played by"
-Board o--> "*\n - m_walls" Wall : "contains"
-Board o--> "*\n - m_observers" BoardObserver : < observe
-Wall o--> "1\n - m_position" Position : "is placed at"
-Wall o--> "1\n - m_orientation" Orientation
-Pawn o--> "1\n - m_position" Position : "is at"
-Pawn o--> "1\n - m_startPosition" Position : "starts at"
-Pawn o--> "1\n - m_startLocation" Location : "starts at"
-ClassicGame ..> ClassicPawn : "create"
-PacManGame *--> "1\n - m_pacManPawn" PacManPawn : "is played by"
-PacManGame ..> GhostPawn : "create"
-PacManGame o--> "1\n - m_turn" Turn : "current turn"
-Pawn ..> Skin : "use"
-Pawn o--> "*\n - m_observers" PawnObserver : < observe
-
-PacManGame *--> "4\n - m_listSuperPacGum" SuperPacGum : "contains"
-SuperPacGum o--> "1\n - m_position" Position : "is at"
-SuperPacGum o--> "*\n - m_observers" SuperPacGumObserver : < observe
+Game "1" o--> "*\n-m_observers" GameObserver : notifies >
+Game "1" o--> "1\n-m_currentStep" Step : tracks >
+Game "1" *-down-> "1\n#m_board" Board : contains >
+Game "1" *-down-> "2..4\n#m_pawns" Pawn : contains >
+Board "1" o-left-> "*\n-m_walls" Wall : contains >
+Board "1" o--> "*\n-m_observers" BoardObserver : notifies >
+Wall "1" o--> "1\n-m_position" Position : locates at >
+Wall "1" o--> "1\n-m_orientation" Orientation : has >
+Pawn "1" o--> "1\n-m_position" Position : occupies >
+Pawn "1" o--> "1\n-m_startPosition" Position : starts at >
+Pawn "1" o--> "1\n-m_startLocation" Location : faces >
+Pawn ..> Skin : <<use>>
+Pawn "1" o--> "*\n-m_observers" PawnObserver : notifies >
+ClassicGame ..> ClassicPawn : <<create>>
+PacManGame "1" *--> "1\n-m_pacManPawn" PacManPawn : contains >
+PacManGame ..> GhostPawn : <<create>>
+PacManGame "1" o--> "1\n-m_turn" Turn : tracks >
+PacManGame "1" *--> "4\n-m_listSuperPacGum" SuperPacGum : contains >
+SuperPacGum "1" o--> "1\n-m_position" Position : occupies >
+SuperPacGum "1" o--> "*\n-m_observers" SuperPacGumObserver : notifies >
 @enduml

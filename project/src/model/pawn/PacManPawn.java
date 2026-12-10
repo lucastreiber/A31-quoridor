@@ -1,8 +1,6 @@
 package model.pawn;
 
-import model.Location;
-import model.Position;
-import model.Skin;
+import model.board.Position;
 
 public class PacManPawn extends Pawn {
     private static final int INITIAL_LIFE_NUMBER = 3;

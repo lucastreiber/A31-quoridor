@@ -1,9 +1,27 @@
 package controller;
 
-import model.*;
-import view.*;
+import model.board.Position;
+import model.board.Wall;
+import model.game.Game;
+import model.game.GameFactory;
+import model.game.GameObserver;
+import model.game.Step;
+import model.superPacGum.SuperPacGumObserver;
 
-import java.util.ArrayList;
+import view.*;
+import view.panel.infoPanel.ClassicInfoPanel;
+import view.panel.infoPanel.InfoPanel;
+import view.panel.infoPanel.PacManInfoPanel;
+import view.panel.BoardPanel;
+import view.screen.endScreen.ClassicEndScreen;
+import view.screen.endScreen.EndScreen;
+import view.screen.endScreen.PacManEndScreen;
+import view.pawnView.PawnView;
+import view.pawnView.PawnViewFactory;
+import view.superPacGumView.SuperPacGumView;
+import view.screen.ConfigScreen;
+import view.screen.PlacementScreen;
+import view.screen.PlayingScreen;
 
 public class Controller implements GameObserver {
 
@@ -118,6 +136,7 @@ public class Controller implements GameObserver {
     }
 
     private void createBoardViews(BoardPanel boardPanel) {
+        ViewStyle.resetPawnStyles();
         for (int i = 0; i < m_game.getNbPawns(); i++) {
             PawnView pv = m_pawnFactory.create(m_game, m_game.getPawn(i), boardPanel);
             boardPanel.add(pv);

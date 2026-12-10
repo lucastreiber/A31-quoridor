@@ -1,18 +1,20 @@
 package view;
 
 import model.Game;
+import model.pawn.Pawn;
 
 import java.awt.*;
 
 public class ClassicPawnView extends PawnView {
 
-    public ClassicPawnView(Game game, int index, BoardPanel boardPanel) {
-        super(game, index, boardPanel);
+    public ClassicPawnView(Game game, Pawn pawn, BoardPanel boardPanel) {
+        super(game, pawn, boardPanel);
+        m_pawn.setColor(ViewStyle.getNextClassicColor());
     }
 
     @Override
     public void draw(Graphics g, int x, int y, int size) {
-        g.setColor(ViewStyle.CLASSIC_PAWN_COLORS[m_index % ViewStyle.CLASSIC_PAWN_COLORS.length]);
+        g.setColor(m_pawn.getColor());
         g.fillOval(x, y, size, size);
     }
 

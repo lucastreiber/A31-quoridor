@@ -1,13 +1,14 @@
 package view;
 
 import model.Game;
+import model.pawn.Pawn;
 
 import java.awt.*;
 
 public class PacManPawnView extends PawnView {
 
-    public PacManPawnView(Game game, int index, BoardPanel boardPanel) {
-        super(game, index, boardPanel);
+    public PacManPawnView(Game game, Pawn pawn, BoardPanel boardPanel) {
+        super(game, pawn, boardPanel);
     }
 
     @Override

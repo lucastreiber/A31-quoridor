@@ -10,7 +10,10 @@ public class Controller implements GameObserver {
     private Game m_game;
     private GameFactory m_factory;
     private InfoPanel m_infoPanel;
+    private EndScreen m_endScreen;
     private MainWindow m_window;
+    private boolean m_needWallsPreview;
+    private PawnViewFactory m_pawnFactory = new PawnViewFactory();
 
     public Controller() {
         m_factory = new GameFactory();
@@ -27,6 +30,8 @@ public class Controller implements GameObserver {
         m_game = m_factory.createClassic(nbPlayer, gridSize, nbWalls, againstBot);
         m_game.addObserver(this);
         m_infoPanel = new ClassicInfoPanel();
+        m_endScreen = new ClassicEndScreen(this);
+        m_needWallsPreview = true;
         m_game.setStep(Step.PLAYING);
     }
 
@@ -35,6 +40,8 @@ public class Controller implements GameObserver {
         m_game = m_factory.createPacMan(gridSize);
         m_game.addObserver(this);
         m_infoPanel = new PacManInfoPanel();
+        m_endScreen = new PacManEndScreen(this);
+        m_needWallsPreview = false;
         for(int i = 0; i < m_game.getNbSPG(); i++) {
             m_game.addSPGObserver(i, (SuperPacGumObserver) m_infoPanel);
         }
@@ -46,7 +53,7 @@ public class Controller implements GameObserver {
     }
 
     public void placeWall(Wall wall) {
-        if (m_game.getStep() == Step.PLACEMENT) {
+        if (m_game.getIsPlacement()) {
             // Before the game : initial wall of the Pac-Man mode, no pawn involved
             m_game.placeInitialWall(wall);
         } else {
@@ -80,43 +87,47 @@ public class Controller implements GameObserver {
 
     public void updateCurrentPawn() {}
 
-    public void updateStep(Step step) {
-        switch (step) {
-            case PLACEMENT -> {
-                BoardPanel boardPanel = new BoardPanel(this);
-                m_game.addBoardObserver(boardPanel);
-                boardPanel.setGame(m_game);
-                PlacementScreen placementScreen = new PlacementScreen(this, boardPanel);
-                m_game.addBoardObserver(placementScreen);
-                placementScreen.setGame(m_game);
-                m_window.showScreen(placementScreen);
-            }
-            case PLAYING -> {
-                BoardPanel boardPanel = new BoardPanel(this);
-                m_game.addBoardObserver(boardPanel);
-                m_game.addPawnObserver(boardPanel);
-                m_game.addObserver(boardPanel);
-                boardPanel.setGame(m_game);
-                m_game.addPawnObserver(m_infoPanel);
-                m_infoPanel.setGame(m_game);
-                PlayingScreen playingScreen = new PlayingScreen(this, boardPanel, m_infoPanel);
-                playingScreen.setGame(m_game);
-                ArrayList<PawnView> pawnViews = boardPanel.getPawnsView();
-                for (int i = 0; i < pawnViews.size(); i++) {
-                    m_game.addPawnObserver(i, pawnViews.get(i));
-                    m_game.addObserver(pawnViews.get(i));
-                }
-                ArrayList<SuperPacGumView> spgViews = boardPanel.getSPGView();
-                for (int i = 0; i < spgViews.size(); i++) {
-                    m_game.addSPGObserver(i, spgViews.get(i));
-                }
-                m_window.showScreen(playingScreen);
-            }
-            case END -> {
-                EndScreen endScreen = new EndScreen(this);
-                endScreen.setGame(m_game);
-                m_window.showScreen(endScreen);
-            }
+    public void updatePlacement() {
+        BoardPanel boardPanel = new BoardPanel(this, true);
+        m_game.addBoardObserver(boardPanel);
+        boardPanel.setGame(m_game);
+        createBoardViews(boardPanel);
+        PlacementScreen placementScreen = new PlacementScreen(this, boardPanel);
+        m_game.addBoardObserver(placementScreen);
+        placementScreen.setGame(m_game);
+        m_window.showScreen(placementScreen);
+    }
+
+    public void updatePlaying() {
+        BoardPanel boardPanel = new BoardPanel(this, m_needWallsPreview);
+        m_game.addBoardObserver(boardPanel);
+        m_game.addPawnObserver(boardPanel);
+        m_game.addObserver(boardPanel);
+        boardPanel.setGame(m_game);
+        m_game.addPawnObserver(m_infoPanel);
+        m_infoPanel.setGame(m_game);
+        PlayingScreen playingScreen = new PlayingScreen(this, boardPanel, m_infoPanel);
+        playingScreen.setGame(m_game);
+        createBoardViews(boardPanel);
+        m_window.showScreen(playingScreen);
+    }
+
+    public void updateEnd() {
+        m_endScreen.setGame(m_game);
+        m_window.showScreen(m_endScreen);
+    }
+
+    private void createBoardViews(BoardPanel boardPanel) {
+        for (int i = 0; i < m_game.getNbPawns(); i++) {
+            PawnView pv = m_pawnFactory.create(m_game, m_game.getPawn(i), boardPanel);
+            boardPanel.add(pv);
+            m_game.addPawnObserver(i, pv);
+            m_game.addObserver(pv);
+        }
+        for (int i = 0; i < m_game.getNbSPG(); i++) {
+            SuperPacGumView spgv = new SuperPacGumView(m_game, m_game.getSPG(i), boardPanel);
+            boardPanel.add(spgv);
+            m_game.addSPGObserver(i, spgv);
         }
     }
 }

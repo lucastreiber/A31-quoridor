@@ -1,22 +1,23 @@
 package view;
 
 import model.Game;
+import model.pawn.Pawn;
 
 import java.awt.*;
 
 public class GhostPawnView extends PawnView {
 
-    public GhostPawnView(Game game, int index, BoardPanel boardPanel) {
-        super(game, index, boardPanel);
+    public GhostPawnView(Game game, Pawn pawn, BoardPanel boardPanel) {
+        super(game, pawn, boardPanel);
+        m_pawn.setIcon(ViewStyle.getNextGhostIcon());
     }
 
     @Override
     public void draw(Graphics g, int x, int y, int size) {
-        if (m_game.isPawnEaten(m_index)) {
+        if (m_pawn.isEaten()) {
             return;
         }
-        Image image = ViewStyle.GHOST_PAWN_IMAGES[(m_index -1) % ViewStyle.GHOST_PAWN_IMAGES.length];
-        g.drawImage(image, x, y, size, size, null);
+        g.drawImage(m_pawn.getIcon(), x, y, size, size, null);
     }
 
     @Override

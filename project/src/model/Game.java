@@ -11,7 +11,7 @@ public abstract class Game {
     private ArrayList<GameObserver> m_observers;
     protected Board m_board;
     protected ArrayList<Pawn> m_pawns;
-    private int m_currentPawnIndex;
+    protected int m_currentPawnIndex;
     private int m_winnerIndex;
     private Step m_currentStep;
     private boolean m_over;
@@ -56,13 +56,16 @@ public abstract class Game {
 
     public void endTurn() {
         // Different for each game mode
+
         verifyGameOver();
         if (m_over) {
             setStep(Step.END);
         } else {
             if(!canReplay()) {
                 do {
+                    getPawn(m_currentPawnIndex).setHasToPlay(false);
                     m_currentPawnIndex = (m_currentPawnIndex + 1) % getNbPawns();
+                    getPawn(m_currentPawnIndex).setHasToPlay(true);
                 } while(!canPlay(m_currentPawnIndex));
             }
             notifyCurrentPawn();
@@ -86,7 +89,17 @@ public abstract class Game {
     public void setStep(Step step)
     {
         m_currentStep = step;
-        notifyObserversStep();
+        switch(step) {
+            case PLACEMENT -> {
+                notifyObserversPlacement();
+            }
+            case PLAYING -> {
+                notifyObserversPlaying();
+            }
+            case END -> {
+                notifyObserversEnd();
+            }
+        }
     }
 
     // Subscribes an observer to one pawn only
@@ -94,11 +107,27 @@ public abstract class Game {
         getPawn(index).addObserver(o);
     }
 
-    private void notifyObserversStep()
+    private void notifyObserversPlacement()
     {
         // We loop over a copy : an observer may subscribe while being notified
         for (GameObserver o : new ArrayList<>(m_observers)) {
-            o.updateStep(m_currentStep);
+            o.updatePlacement();
+        }
+    }
+
+    private void notifyObserversPlaying()
+    {
+        // We loop over a copy : an observer may subscribe while being notified
+        for (GameObserver o : new ArrayList<>(m_observers)) {
+            o.updatePlaying();
+        }
+    }
+
+    private void notifyObserversEnd()
+    {
+        // We loop over a copy : an observer may subscribe while being notified
+        for (GameObserver o : new ArrayList<>(m_observers)) {
+            o.updateEnd();
         }
     }
 
@@ -144,14 +173,23 @@ public abstract class Game {
         return m_board.getNbWalls();
     }
 
-    public Step getStep() {
-        return m_currentStep;
+    public boolean getIsPlacement() {
+        return m_currentStep == Step.PLACEMENT ? true : false;
     }
 
+    public boolean getIsPlaying() {
+        return m_currentStep == Step.PLAYING ? true : false;
+    }
+
+    public boolean getIsEnd() {
+        return m_currentStep == Step.END ? true : false;
+    }
 
     public Skin getSkin(int index) {
         return getPawn(index).getSkin();
     }
+
+    public SuperPacGum getSPG(int index) {return null;}
 
     public Position getSPGPosition(int index) {
         return null;
@@ -234,7 +272,7 @@ public abstract class Game {
         return m_board.getSize();
     }
 
-    protected Pawn getPawn(int index) {
+    public Pawn getPawn(int index) {
         return m_pawns.get(index);
     }
 

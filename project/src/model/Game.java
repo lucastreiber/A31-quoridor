@@ -280,6 +280,8 @@ public abstract class Game {
         return getAllPawn().size();
     }
 
+    public int getNbPacManDeath() {return 0;}
+
     public Position getPawnPosition(int index) {
         // We return a copy of the original Position to preserve the strong encapsulation
         return new Position(getPawn(index).getPosition());

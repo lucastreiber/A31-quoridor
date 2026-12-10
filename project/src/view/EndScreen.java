@@ -11,6 +11,8 @@ public abstract class EndScreen extends JPanel {
 
     private Controller m_controller;
     protected JLabel m_winnerLbl;
+    protected JLabel m_titleLbl;
+    protected JPanel m_buttonPnl;
 
     public EndScreen(Controller controller)
     {
@@ -18,19 +20,19 @@ public abstract class EndScreen extends JPanel {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
         // We declare our screen components
-        JLabel titleLbl = new JLabel("Vainqueur :");
+        m_titleLbl = new JLabel("Vainqueur :");
         m_winnerLbl = new JLabel();
         JButton replayBtn = new JButton("Rejouer");
         JButton quitBtn = new JButton("Quitter");
 
-        titleLbl.setFont(new Font("Arial", Font.BOLD, 40));
+        m_titleLbl.setFont(new Font("Arial", Font.BOLD, 40));
         m_winnerLbl.setFont(new Font("Arial", Font.BOLD, 64));
 
         // Same width for all buttons thanks to GridLayout
-        JPanel buttonPanel = new JPanel(new GridLayout(0, 1, 0, 15));
-        buttonPanel.setOpaque(false);
-        buttonPanel.add(replayBtn);
-        buttonPanel.add(quitBtn);
+        m_buttonPnl = new JPanel(new GridLayout(0, 1, 0, 15));
+        m_buttonPnl.setOpaque(false);
+        m_buttonPnl.add(replayBtn);
+        m_buttonPnl.add(quitBtn);
 
         // We add actions to our buttons
         replayBtn.addActionListener(actionEvent -> {
@@ -45,24 +47,17 @@ public abstract class EndScreen extends JPanel {
         customizeButtons(buttonsList);
 
         // We prevent BoxLayout from stretching the panel
-        buttonPanel.setMaximumSize(buttonPanel.getPreferredSize());
+        m_buttonPnl.setMaximumSize(m_buttonPnl.getPreferredSize());
 
         // Everything is centered horizontally
-        titleLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
+        m_titleLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
         m_winnerLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
-        buttonPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        m_buttonPnl.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // The glue center everything vertically
-        add(Box.createVerticalGlue());
-        add(titleLbl);
-        add(Box.createVerticalStrut(10));
-        add(m_winnerLbl);
-        add(Box.createVerticalStrut(50));
-        add(buttonPanel);
-        add(Box.createVerticalGlue());
-        setVisible(true);
     }
 
     // Called by MainWindow when the game is over : we read the result once
     public abstract void setGame(Game game);
+
+    public abstract void display(JLabel titleLbl, JPanel m_buttonPnl);
 }

@@ -45,7 +45,7 @@ public class PacManGame extends Game {
         getPawn(m_currentPawnIndex).setHasToPlay(true);
 
         m_pacManRemainingStep = 2;
-        m_ghostRemainingStep = 1;
+        m_ghostRemainingStep = 0;
     }
 
     protected void verifyGameOver() {
@@ -208,6 +208,11 @@ public class PacManGame extends Game {
     }
 
     @Override
+    public int getNbPacManDeath() {
+        return m_pacManPawn.getNbDeath();
+    }
+
+    @Override
     public int getEatenGums(){
         int nb = 0;
         for (SuperPacGum spg : m_listSuperPacGum) {
@@ -282,7 +287,7 @@ public class PacManGame extends Game {
     @Override
     public void endTurn() {
         if (isGhostOnPacMan() && !m_pacGumEat) {
-            m_ghostRemainingStep = 0;
+            m_ghostRemainingStep = 1;
             // A ghost caught Pac-Man
             m_pacManPawn.loseLife();
             if (getLives() > 0) {

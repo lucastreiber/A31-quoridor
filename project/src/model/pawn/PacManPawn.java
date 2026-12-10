@@ -22,6 +22,10 @@ public class PacManPawn extends Pawn {
         return m_lifes;
     }
 
+    public int getNbDeath() {
+        return INITIAL_LIFE_NUMBER - m_lifes;
+    }
+
     @Override
     public Skin getSkin() {
         return Skin.PACMAN_SKIN;

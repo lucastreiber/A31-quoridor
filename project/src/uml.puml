@@ -147,216 +147,214 @@ package controller {
 
 package model {
 
-    enum Step {
-        PLACEMENT
-        PLAYING
-        END
-    }
-
-    abstract class Game <<abstract>>
-    {
-        - m_currentPawnIndex : int
-        - m_winnerIndex : int
-        - m_over : boolean
-        # <<create>> Game(gridSize : Integer)
-        + movePawn(target : Position)
-        + placeWall(wall : Wall)
-        # afterWallPlaced(pawn : Pawn)
-        + endTurn()
-        # canPlay(index : int) : boolean
-        # canReplay() : boolean
-        # isOccupied(pos : Position) : boolean
-        # setWinner(pawnIndex : int)
-        + setStep(step : Step)
-        - notifyObserversStep()
-        # {abstract} verifyGameOver()
-        # isValidMove(pawn : Pawn, newPos : Position) : boolean
-        + getPossibleMoves(current : Position) : ArrayList<Position>
-        + {abstract} getAllPawn() : ArrayList<Pawn>
-        + canPlaceWall(pawn : Pawn, wall : Wall) : boolean
-        + getRemainingInitialWalls() : int
-        + placeInitialWall(wall : Wall)
-        + placeFixeWalls()
-        + placeRandomWalls()
-        + clearWalls()
-        + getNbWalls() : int
-        + getStep() : Step
-        + getSkin(index : int) : Skin
-        + getLives() : int
-        + getEatenGums() : int
-        + getSPGPosition(index : int) : Position
-        + getNbSPG() : int
-        + isSPGEaten(index : int) : boolean
-        + addObserver(e : GameObserver)
-        + addBoardObserver(o : BoardObserver)
-        + addPawnObserver(o : PawnObserver)
-        + addPawnObserver(index : int, o : PawnObserver)
-        + addSPGObserver(index : int, o : SuperPacGumObserver)
-        - notifyCurrentPawn()
-        # isInside(pos : Position) : boolean
-        # isBlocked(from : Position, to : Position) : boolean
-        # getCurrentPawnPosition() : Position
-        # getCurrentPawnStartLocation() : Location
-        # getPawnStartLocation(index : int) : Location
-        # hasPathToRow(start : Position, targetRow : int, testWall : Wall) : boolean
-        # hasPathToCol(start : Position, targetCol : int, testWall : Wall) : boolean
-        # isValidWall(wall : Wall) : boolean
-        # addPawn(pawn : Pawn)
-        # clearPawn()
-        # getPawn(index : int) : Pawn
-        + getBoardSize() : int
-        + getNbPawns() : int
-        + getPawnPosition(index : int) : Position
-        + isPawnEaten(index : int) : boolean
-        + getCurrentPawnIndex() : int
-        + getWinnerIndex() : int
-        + getWalls() : List<Wall>
-        + getRemainingWalls(index : int) : int
-        + getPlacedWalls(index : int) : int
-        + getNbMoves(index : int) : int
-    }
     class GameFactory {
         + <<create>> GameFactory()
         + createClassic(nbPlayer : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean) : Game
         + createPacMan(gridSize : Integer) : Game
     }
-    class ClassicGame extends Game {
-        - m_nbPlayers : Integer
-        + <<create>> ClassicGame(nbPlayers : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
-        # verifyGameOver()
-        + getAllPawn() : ArrayList<Pawn>
-        + canReach(from : Position, to : Position) : boolean
-        + canPlaceWall(pawn : Pawn, wall : Wall) : boolean
-        + hasReachedGoal(pos : Position, start : Location) : boolean
-        + hasPathToGoal(pawnIndex : int, testWall : Wall) : boolean
-        # afterWallPlaced(pawn : Pawn)
-    }
-    class PacManGame extends Game
-    {
-        - {static} NB_WALLS : int
-        - {static} INITIAL_PACGUM_NUMBER : int
-        - m_gridSize : int
-        - m_pacGumEat : boolean
-        - m_pacManRemainingStep : int
-        - m_boostNextTurn : boolean
-        + <<create>> PacManGame(gridSize : Integer)
-        # verifyGameOver()
-        # canReplay() : boolean
-        + endTurn()
-        # canPlay(index : int) : boolean
-        # getPawn(index : int) : Pawn
-        + getAllPawn() : ArrayList<Pawn>
-        + getPossibleMoves(current : Position) : ArrayList<Position>
-        + resetRound()
-        + getRemainingInitialWalls() : int
-        + placeInitialWall(wall : Wall)
-        + placeFixeWalls()
-        + placeRandomWalls()
-        + placeStarterWalls()
-        + isPacManWinner() : boolean
-        + isGhostWinner() : boolean
-        + isGhostOnPacMan() : boolean
-        + justAtePacGum() : boolean
-        + updateGhostsLives()
-        + getListSuperPacGum() : ArrayList<SuperPacGum>
-        + getLives() : int
-        + getEatenGums() : int
-        + getSPGPosition(index : int) : Position
-        + getNbSPG() : int
-        + isSPGEaten(index : int) : boolean
-        + addSPGObserver(index : int, o : SuperPacGumObserver)
+
+    package game{
+        abstract class Game <<abstract>>
+        {
+            - m_currentPawnIndex : int
+            - m_winnerIndex : int
+            - m_over : boolean
+            # <<create>> Game(gridSize : Integer)
+            + movePawn(target : Position)
+            + placeWall(wall : Wall)
+            # afterWallPlaced(pawn : Pawn)
+            + endTurn()
+            # canPlay(index : int) : boolean
+            # canReplay() : boolean
+            # isOccupied(pos : Position) : boolean
+            # setWinner(pawnIndex : int)
+            + setStep(step : Step)
+            - notifyObserversStep()
+            # {abstract} verifyGameOver()
+            # isValidMove(pawn : Pawn, newPos : Position) : boolean
+            + getPossibleMoves(current : Position) : ArrayList<Position>
+            + {abstract} getAllPawn() : ArrayList<Pawn>
+            + canPlaceWall(pawn : Pawn, wall : Wall) : boolean
+            + getRemainingInitialWalls() : int
+            + placeInitialWall(wall : Wall)
+            + placeFixeWalls()
+            + placeRandomWalls()
+            + clearWalls()
+            + getNbWalls() : int
+            + getStep() : Step
+            + getSkin(index : int) : Skin
+            + getLives() : int
+            + getEatenGums() : int
+            + getSPGPosition(index : int) : Position
+            + getNbSPG() : int
+            + isSPGEaten(index : int) : boolean
+            + addObserver(e : GameObserver)
+            + addBoardObserver(o : BoardObserver)
+            + addPawnObserver(o : PawnObserver)
+            + addPawnObserver(index : int, o : PawnObserver)
+            + addSPGObserver(index : int, o : SuperPacGumObserver)
+            - notifyCurrentPawn()
+            # isInside(pos : Position) : boolean
+            # isBlocked(from : Position, to : Position) : boolean
+            # getCurrentPawnPosition() : Position
+            # getCurrentPawnStartLocation() : Location
+            # getPawnStartLocation(index : int) : Location
+            # hasPathToRow(start : Position, targetRow : int, testWall : Wall) : boolean
+            # hasPathToCol(start : Position, targetCol : int, testWall : Wall) : boolean
+            # isValidWall(wall : Wall) : boolean
+            # addPawn(pawn : Pawn)
+            # clearPawn()
+            # getPawn(index : int) : Pawn
+            + getBoardSize() : int
+            + getNbPawns() : int
+            + getPawnPosition(index : int) : Position
+            + isPawnEaten(index : int) : boolean
+            + getCurrentPawnIndex() : int
+            + getWinnerIndex() : int
+            + getWalls() : List<Wall>
+            + getRemainingWalls(index : int) : int
+            + getPlacedWalls(index : int) : int
+            + getNbMoves(index : int) : int
+        }
+
+        class ClassicGame extends Game {
+            - m_nbPlayers : Integer
+            + <<create>> ClassicGame(nbPlayers : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
+            # verifyGameOver()
+            + getAllPawn() : ArrayList<Pawn>
+            + canReach(from : Position, to : Position) : boolean
+            + canPlaceWall(pawn : Pawn, wall : Wall) : boolean
+            + hasReachedGoal(pos : Position, start : Location) : boolean
+            + hasPathToGoal(pawnIndex : int, testWall : Wall) : boolean
+            # afterWallPlaced(pawn : Pawn)
+        }
+        class PacManGame extends Game
+        {
+            - {static} NB_WALLS : int
+            - {static} INITIAL_PACGUM_NUMBER : int
+            - m_gridSize : int
+            - m_pacGumEat : boolean
+            - m_pacManRemainingStep : int
+            - m_boostNextTurn : boolean
+            + <<create>> PacManGame(gridSize : Integer)
+            # verifyGameOver()
+            # canReplay() : boolean
+            + endTurn()
+            # canPlay(index : int) : boolean
+            # getPawn(index : int) : Pawn
+            + getAllPawn() : ArrayList<Pawn>
+            + getPossibleMoves(current : Position) : ArrayList<Position>
+            + resetRound()
+            + getRemainingInitialWalls() : int
+            + placeInitialWall(wall : Wall)
+            + placeFixeWalls()
+            + placeRandomWalls()
+            + placeStarterWalls()
+            + isPacManWinner() : boolean
+            + isGhostWinner() : boolean
+            + isGhostOnPacMan() : boolean
+            + justAtePacGum() : boolean
+            + updateGhostsLives()
+            + getListSuperPacGum() : ArrayList<SuperPacGum>
+            + getLives() : int
+            + getEatenGums() : int
+            + getSPGPosition(index : int) : Position
+            + getNbSPG() : int
+            + isSPGEaten(index : int) : boolean
+            + addSPGObserver(index : int, o : SuperPacGumObserver)
+        }
+
+        enum Turn {
+            PACMAN
+            GHOST
+        }
+
+        enum Step {
+            PLACEMENT
+            PLAYING
+            END
+        }
+
+        interface GameObserver <<interface>>
+        {
+            + updateCurrentPawn()
+            + updateStep(step : Step)
+        }
     }
 
-    enum Turn {
-        PACMAN
-        GHOST
+    package superPacGum{
+        class SuperPacGum {
+            - m_isEaten : boolean
+            + <<create>> SuperPacGum(pos : Position)
+            + <<create>> SuperPacGum(other : SuperPacGum)
+            + getPosition() : Position
+            + setEaten()
+            + isEaten() : boolean
+            + addObserver(o : SuperPacGumObserver)
+            - notifySPGVisibility()
+        }
+        interface SuperPacGumObserver <<interface>> {
+            + updateVisibility()
+        }
     }
 
-    class SuperPacGum {
-        - m_isEaten : boolean
-        + <<create>> SuperPacGum(pos : Position)
-        + <<create>> SuperPacGum(other : SuperPacGum)
-        + getPosition() : Position
-        + setEaten()
-        + isEaten() : boolean
-        + addObserver(o : SuperPacGumObserver)
-        - notifySPGVisibility()
-    }
-    interface SuperPacGumObserver <<interface>> {
-        + updateVisibility()
+    package board {
+        class Board {
+            - m_gridSize : Integer
+            - m_wallGrid : boolean[][]
+            + <<create>> Board(gridSize : Integer)
+            + <<create>> Board(other : Board)
+            + addWall(wall : Wall)
+            + isInside(pos : Position) : boolean
+            + isBlocked(current : Position, target : Position) : boolean
+            + isValidWall(wall : Wall) : boolean
+            + hasPathToRow(start : Position, targetRow : int, testWall : Wall) : boolean
+            + hasPathToCol(start : Position, targetCol : int, testWall : Wall) : boolean
+            - setWallSpaces(wall : Wall, value : boolean)
+            + addObserver(e : BoardObserver)
+            - notifyWallPlaced(wall : Wall)
+            - notifyWallsCleared()
+            + getSize() : Integer
+            + getNbWalls() : int
+            + clearWalls()
+            + getWalls() : List<Wall>
+            + lineOfSight(pacman : Position, ghost : Position) : boolean
+            + posPossible(current : Position, posPawn : ArrayList<Position>) : ArrayList<Position>
+            # isOccupied(pos : Position, posPawn : ArrayList<Position>) : boolean
+            + canReach(from : Position, to : Position, posPawn : ArrayList<Position>) : boolean
+        }
+        interface BoardObserver <<interface>> {
+            + updateWallPlaced(wall : Wall)
+            + updateWallsCleared()
+        }
+        class Wall {
+            + <<create>> Wall(pos : Position, ori : Orientation)
+            + <<create>> Wall(other : Wall)
+            + getPosition() : Position
+            + getRow() : int
+            + getCol() : int
+            + getOrientation() : Orientation
+        }
+
+        class Position <<final>> {
+            - m_row : int {readOnly}
+            - m_col : int {readOnly}
+            + <<create>> Position(row : int, col : int)
+            + <<create>> Position(other : Position)
+            + equals(o : Object) : boolean
+            + isNeighbour(target : Position) : boolean
+            + isOnTheSameRow(other : Position) : boolean
+            + isOnTheSameCol(other : Position) : boolean
+            + getDistance(other : Position) : double
+            + getRow() : int
+            + getCol() : int
+        }
+        enum Orientation {
+            HORIZONTAL
+            VERTICAL
+        }
     }
 
-    interface GameObserver <<interface>>
-    {
-        + updateCurrentPawn()
-        + updateStep(step : Step)
-    }
-
-    class Board {
-        - m_gridSize : Integer
-        - m_wallGrid : boolean[][]
-        + <<create>> Board(gridSize : Integer)
-        + <<create>> Board(other : Board)
-        + addWall(wall : Wall)
-        + isInside(pos : Position) : boolean
-        + isBlocked(current : Position, target : Position) : boolean
-        + isValidWall(wall : Wall) : boolean
-        + hasPathToRow(start : Position, targetRow : int, testWall : Wall) : boolean
-        + hasPathToCol(start : Position, targetCol : int, testWall : Wall) : boolean
-        - setWallSpaces(wall : Wall, value : boolean)
-        + addObserver(e : BoardObserver)
-        - notifyWallPlaced(wall : Wall)
-        - notifyWallsCleared()
-        + getSize() : Integer
-        + getNbWalls() : int
-        + clearWalls()
-        + getWalls() : List<Wall>
-        + lineOfSight(pacman : Position, ghost : Position) : boolean
-        + posPossible(current : Position, posPawn : ArrayList<Position>) : ArrayList<Position>
-        # isOccupied(pos : Position, posPawn : ArrayList<Position>) : boolean
-        + canReach(from : Position, to : Position, posPawn : ArrayList<Position>) : boolean
-    }
-    interface BoardObserver <<interface>> {
-        + updateWallPlaced(wall : Wall)
-        + updateWallsCleared()
-    }
-    class Wall {
-        + <<create>> Wall(pos : Position, ori : Orientation)
-        + <<create>> Wall(other : Wall)
-        + getPosition() : Position
-        + getRow() : int
-        + getCol() : int
-        + getOrientation() : Orientation
-    }
-    class Position <<final>> {
-        - m_row : int {readOnly}
-        - m_col : int {readOnly}
-        + <<create>> Position(row : int, col : int)
-        + <<create>> Position(other : Position)
-        + equals(o : Object) : boolean
-        + isNeighbour(target : Position) : boolean
-        + isOnTheSameRow(other : Position) : boolean
-        + isOnTheSameCol(other : Position) : boolean
-        + getDistance(other : Position) : double
-        + getRow() : int
-        + getCol() : int
-    }
-    enum Orientation {
-        HORIZONTAL
-        VERTICAL
-    }
-    enum Location {
-        TOP
-        RIGHT
-        BOTTOM
-        LEFT
-    }
-    enum Skin {
-        GHOST_SKIN
-        PACMAN_SKIN
-        SUPER_PAC_GUM_SKIN
-        CLASSIC_SKIN
-    }
 
     package pawn {
         abstract class Pawn <<abstract>>
@@ -414,19 +412,19 @@ package model {
             + updatePawnMoved()
             + updatePawnStats()
         }
-    }
 
-    package bot {
-        class Bot {
-            + <<create>> Bot()
+        enum Location {
+            TOP
+            RIGHT
+            BOTTOM
+            LEFT
         }
-        interface ActionStrategy <<interface>> {
-        }
-        class PlaceWall implements ActionStrategy {
-            + <<create>> PlaceWall()
-        }
-        class MovePawn implements ActionStrategy {
-            + <<create>> MovePawn()
+
+        enum Skin {
+            GHOST_SKIN
+            PACMAN_SKIN
+            SUPER_PAC_GUM_SKIN
+            CLASSIC_SKIN
         }
     }
 }
@@ -509,8 +507,6 @@ Game o--> "*\n - m_observers" GameObserver : < observe
 Game o--> "1\n - m_currentStep" Step : "current step"
 Game *--> "1\n # m_board" Board : "is played on"
 Game *--> "2..4\n # m_pawns" Pawn : "is played by"
-Game *--> "0..1\n - m_bot" Bot : "share game state"
-Game ..> ActionStrategy : "use"
 Board o--> "*\n - m_walls" Wall : "contains"
 Board o--> "*\n - m_observers" BoardObserver : < observe
 Wall o--> "1\n - m_position" Position : "is placed at"
@@ -524,7 +520,6 @@ PacManGame ..> GhostPawn : "create"
 PacManGame o--> "1\n - m_turn" Turn : "current turn"
 Pawn ..> Skin : "use"
 Pawn o--> "*\n - m_observers" PawnObserver : < observe
-Bot o--> "1\n - m_strategy" ActionStrategy : "select"
 
 PacManGame *--> "4\n - m_listSuperPacGum" SuperPacGum : "contains"
 SuperPacGum o--> "1\n - m_position" Position : "is at"

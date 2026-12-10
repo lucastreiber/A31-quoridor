@@ -8,12 +8,12 @@ import java.awt.*;
 public class SuperPacGumView extends JComponent implements SuperPacGumObserver {
 
     private Game m_game;
-    private int m_index;
+    private SuperPacGum m_spg;
 
-    public SuperPacGumView(Game game, int index, BoardPanel board) {
+    public SuperPacGumView(Game game, SuperPacGum spg, BoardPanel board) {
         m_game = game;
-        m_index = index;
-        Position p = game.getSPGPosition(index);
+        m_spg = spg;
+        Position p = spg.getPosition();
         int size = board.getTileSize();
         setBounds(board.x(p.getCol()), board.y(p.getRow()), size, size);
     }
@@ -31,6 +31,6 @@ public class SuperPacGumView extends JComponent implements SuperPacGumObserver {
     }
 
     public void updateVisibility() {
-        setVisible(!m_game.isSPGEaten(m_index));
+        setVisible(!m_spg.isEaten());
     }
 }

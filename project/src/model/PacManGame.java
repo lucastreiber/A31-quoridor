@@ -42,6 +42,8 @@ public class PacManGame extends Game {
         addPawn(new GhostPawn(new Position(middle, 0), Location.LEFT));        // cyan ghost
         addPawn(new GhostPawn(new Position(0, middle), Location.TOP));         // orange ghost
 
+        getPawn(m_currentPawnIndex).setHasToPlay(true);
+
         m_pacManRemainingStep = 2;
         m_ghostRemainingStep = 1;
     }
@@ -71,6 +73,11 @@ public class PacManGame extends Game {
     @Override
     public Position getSPGPosition(int index) {
         return m_listSuperPacGum.get(index).getPosition();
+    }
+
+    @Override
+    public SuperPacGum getSPG(int index) {
+        return m_listSuperPacGum.get(index);
     }
 
     @Override
@@ -212,7 +219,7 @@ public class PacManGame extends Game {
     }
 
     @Override
-    protected Pawn getPawn(int index) {
+    public Pawn getPawn(int index) {
         if (index == 0) {
             return m_pacManPawn;
         }

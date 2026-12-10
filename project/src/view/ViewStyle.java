@@ -12,6 +12,8 @@ public final class ViewStyle {
     public static final Color[] CLASSIC_PAWN_COLORS = {Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW};
     public static final Image PACMAN_IMAGE = loadImage("/images/pacman.png");
     public static final Image[] GHOST_PAWN_IMAGES = {loadImage("/images/red_ghost.png"), loadImage("/images/blue_ghost.png"), loadImage("/images/green_ghost.png"), loadImage("/images/pink_ghost.png")};
+    private static int m_currentColorIndex = 0;
+    private static int m_currentGhostIndex = 0;
 
     // This class is for utility only : nobody needs to create a ViewStyle object
     private ViewStyle() { }
@@ -47,5 +49,19 @@ public final class ViewStyle {
             System.out.println("Image not found : " + path);
             return null;
         }
+    }
+
+    public static Color getNextClassicColor()  {
+        Color ret = CLASSIC_PAWN_COLORS[m_currentColorIndex];
+        int next = (m_currentColorIndex + 1) % CLASSIC_PAWN_COLORS.length;
+        m_currentColorIndex = next;
+        return ret;
+    }
+
+    public static Image getNextGhostIcon()  {
+        Image ret = GHOST_PAWN_IMAGES[m_currentGhostIndex];
+        int next = (m_currentGhostIndex + 1) % GHOST_PAWN_IMAGES.length;
+        m_currentGhostIndex = next;
+        return ret;
     }
 }

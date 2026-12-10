@@ -1,21 +1,20 @@
 package view;
 
-import model.ClassicGame;
 import model.Game;
-import model.PacManGame;
+import model.pawn.Pawn;
 
 public class PawnViewFactory {
 
-    public PawnView create(Game game, int index, BoardPanel board) {
-        switch (game.getSkin(index)) {
+    public PawnView create(Game game, Pawn pawn, BoardPanel board) {
+        switch (pawn.getSkin()) {
             case GHOST_SKIN:
-                return new GhostPawnView(game, index, board);
+                return new GhostPawnView(game, pawn, board);
             case PACMAN_SKIN:
-                return new PacManPawnView(game, index, board);
+                return new PacManPawnView(game, pawn, board);
             case CLASSIC_SKIN:
-                return new ClassicPawnView(game, index, board);
+                return new ClassicPawnView(game, pawn, board);
             default:
-                return new ClassicPawnView(game, index, board);
+                return new ClassicPawnView(game, pawn, board);
         }
     }
 }

@@ -4,9 +4,12 @@ import model.Location;
 import model.Position;
 import model.Skin;
 
+import java.awt.*;
+
 public class GhostPawn extends Pawn {
 
     private boolean m_isEaten;
+    private Image m_icon;
 
     public GhostPawn(Position startPosition, Location startLocation) {
         super(startPosition, startLocation);
@@ -44,5 +47,15 @@ public class GhostPawn extends Pawn {
     public void resetPosition() {
         m_isEaten = false;
         super.resetPosition();
+    }
+
+    @Override
+    public void setIcon(Image image) {
+        m_icon = image;
+    }
+
+    @Override
+    public Image getIcon() {
+        return m_icon;
     }
 }

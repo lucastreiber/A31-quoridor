@@ -7,10 +7,10 @@ import java.awt.*;
 
 import static view.ViewStyle.*;
 
-public class EndScreen extends JPanel {
+public abstract class EndScreen extends JPanel {
 
     private Controller m_controller;
-    private JLabel m_winnerLbl;
+    protected JLabel m_winnerLbl;
 
     public EndScreen(Controller controller)
     {
@@ -64,9 +64,5 @@ public class EndScreen extends JPanel {
     }
 
     // Called by MainWindow when the game is over : we read the result once
-    public void setGame(Game game) {
-        int winner = game.getWinnerIndex();
-        m_winnerLbl.setText("Joueur " + (winner + 1));
-        m_winnerLbl.setForeground(CLASSIC_PAWN_COLORS[winner]);
-    }
+    public abstract void setGame(Game game);
 }

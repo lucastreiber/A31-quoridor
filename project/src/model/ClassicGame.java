@@ -24,6 +24,7 @@ public class ClassicGame extends Game {
         if (nbPlayers == 4) {
             addPawn(new ClassicPawn(new Position(middle, last), Location.RIGHT, nbWalls));
         }
+        getPawn(m_currentPawnIndex).setHasToPlay(true);
     }
 
     protected void verifyGameOver() {

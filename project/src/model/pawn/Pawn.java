@@ -4,6 +4,7 @@ import model.Location;
 import model.Position;
 import model.Skin;
 
+import java.awt.*;
 import java.util.ArrayList;
 
 public abstract class Pawn {
@@ -13,6 +14,7 @@ public abstract class Pawn {
     private Position m_position;
     private Position m_startPosition;
     private int m_nbMoves;
+    private boolean m_hasToPlay;
 
     public Pawn(Position startPosition, Location startLocation) {
         m_observers = new ArrayList<>();
@@ -77,4 +79,20 @@ public abstract class Pawn {
     public boolean isEaten() {
         return false;
     }
+
+    public void setHasToPlay(boolean bool) {
+        m_hasToPlay = bool;
+    }
+
+    public boolean getHasToPlay() {
+        return m_hasToPlay;
+    }
+
+    public void setColor(Color color) {}
+
+    public Color getColor() {return null;};
+
+    public void setIcon(Image image) {}
+
+    public Image getIcon() {return null;}
 }

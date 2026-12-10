@@ -2,6 +2,7 @@ package view;
 
 import controller.Controller;
 import model.*;
+import model.pawn.Pawn;
 import model.pawn.PawnObserver;
 
 import javax.swing.*;
@@ -14,13 +15,15 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
 
     // The wall under the mouse, highlighted in yellow (null if none)
     private Wall m_hoverWall;
+    // Should we preview the walls placements ?
+    private boolean m_needPreview;
     // Size of a tile
     private int m_tileSize;
     // Space between two tiles, where the walls are drawn
     private static final int GAP = 10;
     // Margin top
     private static final int MARGIN = 50;
-    private PawnViewFactory m_pawnFactory = new PawnViewFactory();
+
 
 
     private Game m_game;
@@ -28,8 +31,9 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
     private ArrayList<PawnView> m_pawnsView = new ArrayList<>();
     private ArrayList<SuperPacGumView> m_spgView = new ArrayList<>();
 
-    public BoardPanel(Controller controller) {
+    public BoardPanel(Controller controller, boolean needPreview) {
         m_controller = controller;
+        m_needPreview = needPreview;
         setLayout(null);
 
         addMouseListener(new MouseAdapter() {
@@ -140,18 +144,6 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         int n = game.getBoardSize();
         int side = n * m_tileSize + (n - 1) * GAP + 2 * MARGIN;
         setPreferredSize(new Dimension(side, side));
-        for(int i = 0; i < game.getNbPawns(); i++) {
-
-            PawnView pv = m_pawnFactory.create(game, i, this);
-            m_pawnsView.add(pv);
-            add(pv);
-        }
-        for(int i = 0; i < game.getNbSPG(); i++) {
-
-            SuperPacGumView spgv = new SuperPacGumView(game, i, this);
-            m_spgView.add(spgv);
-            add(spgv);
-        }
         repaint();
     }
 
@@ -178,10 +170,12 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
             drawWall(g, wall);
         }
 
-        // Preview of the wall under the mouse
-        if (m_hoverWall != null) {
-            g.setColor(new Color(255, 220, 0, 160));
-            drawWall(g, m_hoverWall);
+        if(m_needPreview) {
+            // Preview of the wall under the mouse
+            if (m_hoverWall != null) {
+                g.setColor(new Color(255, 220, 0, 160));
+                drawWall(g, m_hoverWall);
+            }
         }
     }
 
@@ -207,5 +201,7 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
     public void updatePawnMoved() { repaint(); }
     public void updatePawnStats() { repaint(); }
     public void updateCurrentPawn() { repaint(); }
-    public void updateStep(Step step) {}
+    public void updatePlacement() {}
+    public void updatePlaying() {}
+    public void updateEnd() {}
 }

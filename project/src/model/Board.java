@@ -190,6 +190,43 @@ public class Board {
         return found;
     }
 
+    // Is there a path from start to reach targetRow, even if we place the testWall ?
+    public boolean hasPathToPos(Position start, Position targetPos, Wall testWall) {
+        // We add the testWall to the grid without notifying the observers
+        setWallSpaces(testWall, true);
+        // BFS Algo : We take the first position in the queue (= current position), set it visited
+        // and add the neighbours in the queue etc...
+        ArrayDeque<Position> queue = new ArrayDeque<>();
+        boolean[][] visited = new boolean[m_gridSize][m_gridSize];
+        boolean found = false;
+        int[][] directions = {{0,1},{0,-1},{1,0},{-1,0}};
+        queue.add(start);
+        visited[start.getRow()][start.getCol()] = true;
+        // We loop until we found a path to the targetRow or until there is no tile left to explore
+        while(!queue.isEmpty() && !found) {
+            Position current = queue.poll();
+            if(current.getRow() == targetPos.getRow() && current.getCol() == targetPos.getCol())
+            {
+                found = true;
+            }
+            else
+            {
+                for(int[] d : directions)
+                {
+                    Position next = new Position(current.getRow() + d[0], current.getCol() + d[1]);
+                    // We only add the neighbours on the board, not visited yet, and not behind a wall
+                    if (isInside(next) && !visited[next.getRow()][next.getCol()] && !isBlocked(current, next)) {
+                        visited[next.getRow()][next.getCol()] = true;
+                        queue.add(next);
+                    }
+                }
+            }
+        }
+        // We remove the testWall : the grid is back to its real state
+        setWallSpaces(testWall, false);
+        return found;
+    }
+
     // Sets the 3 spaces of a wall in the wall grid to true or false
     // This method looks like addWall, but without notifying the observers
     private void setWallSpaces(Wall wall, boolean value) {

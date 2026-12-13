@@ -15,11 +15,6 @@ public class SuperPacGum {
         m_isEaten = false;
     }
 
-    public SuperPacGum(SuperPacGum other){
-        m_position = new Position(other.getPosition());
-        m_isEaten = other.m_isEaten;
-    }
-
     public Position getPosition(){
         return m_position;
     }

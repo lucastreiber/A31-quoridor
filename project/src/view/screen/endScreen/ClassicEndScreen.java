@@ -14,21 +14,23 @@ public class ClassicEndScreen extends EndScreen {
         super(controller);
     }
 
+    // This method shows the winner, with the color of the winning pawn
     @Override
     public void setGame(Game game) {
         int winner = game.getWinnerIndex();
-        m_winnerLbl.setText("Joueur " + (winner + 1));
-        m_winnerLbl.setForeground(CLASSIC_PAWN_COLORS[winner]);
-        display(m_titleLbl, m_buttonPnl);
+        m_winnerLabel.setText("Joueur " + (winner + 1));
+        m_winnerLabel.setForeground(CLASSIC_PAWN_COLORS[winner]);
+        display(m_titleLabel, m_buttonPanel);
     }
 
+    // This method places the title, the winner and the buttons, from top to bottom
     @Override
-    public void display(JLabel titleLbl, JPanel buttonPanel) {
-        // The glue center everything vertically
+    public void display(JLabel titleLabel, JPanel buttonPanel) {
+        // The glue centers everything vertically
         super.add(Box.createVerticalGlue());
-        super.add(titleLbl);
+        super.add(titleLabel);
         super.add(Box.createVerticalStrut(10));
-        super.add(m_winnerLbl);
+        super.add(m_winnerLabel);
         super.add(Box.createVerticalStrut(50));
         super.add(buttonPanel);
         super.add(Box.createVerticalGlue());

@@ -20,9 +20,9 @@ public class Board {
     // In the wall grid :
     // pair row, pair column: a pawn may be located -> the pawns are not handled here
     // pair row, impair column : a vertical wall may be located
-    // impair row, pair column : an horizontal wall may be located
+    // impair row, pair column : a horizontal wall may be located
     // impair row, impair column : that is a wall intersection
-    // Exemple : if m_wallGrid[2][1] = true, a vertical wall stands in this spot
+    // Example : if m_wallGrid[2][1] = true, a vertical wall stands in this spot
     // Note : In the grid, a wall occupies 3 spaces: its two halves and the intersection in the middle.
     private boolean[][] m_wallGrid;
 
@@ -33,13 +33,7 @@ public class Board {
         m_wallGrid = new boolean[2 * gridSize - 1][2 * gridSize - 1];
     }
 
-    public Board(Board other){
-        m_observers = other.m_observers;
-        m_gridSize = other.m_gridSize;
-        m_walls = other.m_walls;
-        m_wallGrid = other.m_wallGrid;
-    }
-
+    // This method adds a wall on the board
     public void addWall(Wall wall) {
         // Note : For this example, we speak about the board of m_gridSize * m_gridSize, not the wall grid
         // A wall is defined by a position (row, col) and an orientation :
@@ -68,22 +62,24 @@ public class Board {
         notifyWallPlaced(wall);
     }
 
+    // This method answers the question : is the position inside the board ?
     public boolean isInside(Position pos) {
         int row = pos.getRow();
         int col = pos.getCol();
         return row >= 0 && row < m_gridSize && col >= 0 && col < m_gridSize;
     }
 
-    // We want to verify if there is a wall between two neighbouring tiles
+    // This method checks whether there is a wall between two neighbouring tiles
     // The space between them in m_wallGrid is in the middle of their indices => we calculate the average between them
-    // Exemple : pos1(row1,col1) and pos2(row2,col2) =>
-    // in the grid, the middle is at [2*((row1 + row2)/2)][2*((row1 + row2)/2)]
+    // Example : pos1(row1,col1) and pos2(row2,col2) =>
+    // in the grid, the middle is at [row1 + row2][col1 + col2]
     public boolean isBlocked(Position current, Position target) {
         int row = current.getRow() + target.getRow();
         int col = current.getCol() + target.getCol();
         return m_wallGrid[row][col];
     }
 
+    // This method answers the question : can the wall be placed following the rules ?
     public boolean isValidWall(Wall wall) {
         Position pos = wall.getPosition();
         int row = pos.getRow();
@@ -114,19 +110,20 @@ public class Board {
         return true;
     }
 
-    // Is there a path from start to reach targetRow, even if we place the testWall ?
+    // This method answers the question : is there a path from start to reach targetRow,
+    // even if we place the testWall ?
     public boolean hasPathToRow(Position start, int targetRow, Wall testWall) {
         // We add the testWall to the grid without notifying the observers
         setWallSpaces(testWall, true);
-        // BFS Algo : We take the first position in the queue (= current position), set it visited
-        // and add the neighbours in the queue etc...
+        // BFS algorithm : we take the first position in the queue (= current position), mark it as visited
+        // and add its neighbours to the queue, etc.
         ArrayDeque<Position> queue = new ArrayDeque<>();
         boolean[][] visited = new boolean[m_gridSize][m_gridSize];
         boolean found = false;
         int[][] directions = {{0,1},{0,-1},{1,0},{-1,0}};
         queue.add(start);
         visited[start.getRow()][start.getCol()] = true;
-        // We loop until we found a path to the targetRow or until there is no tile left to explore
+        // We loop until we find a path to the targetRow or until there is no tile left to explore
         while(!queue.isEmpty() && !found) {
             Position current = queue.poll();
             if(current.getRow() == targetRow)
@@ -151,19 +148,20 @@ public class Board {
         return found;
     }
 
-    // Is there a path from start to reach targetCol, even if we place the testWall ?
+    // This method answers the question : is there a path from start to reach targetCol,
+    // even if we place the testWall ?
     public boolean hasPathToCol(Position start, int targetCol, Wall testWall) {
         // We add the testWall to the grid without notifying the observers
         setWallSpaces(testWall, true);
-        // BFS Algo : We take the first position in the queue (= current position), set it visited
-        // and add the neighbours in the queue etc...
+        // BFS algorithm : we take the first position in the queue (= current position), mark it as visited
+        // and add its neighbours to the queue, etc.
         ArrayDeque<Position> queue = new ArrayDeque<>();
         boolean[][] visited = new boolean[m_gridSize][m_gridSize];
         boolean found = false;
         int[][] directions = {{0,1},{0,-1},{1,0},{-1,0}};
         queue.add(start);
         visited[start.getRow()][start.getCol()] = true;
-        // We loop until we found a path to the targetRow or until there is no tile left to explore
+        // We loop until we find a path to the targetCol or until there is no tile left to explore
         while(!queue.isEmpty() && !found) {
             Position current = queue.poll();
             if(current.getCol() == targetCol)
@@ -188,19 +186,20 @@ public class Board {
         return found;
     }
 
-    // Is there a path from start to reach targetRow, even if we place the testWall ?
+    // This method answers the question : is there a path from start to reach targetPos,
+    // even if we place the testWall ?
     public boolean hasPathToPos(Position start, Position targetPos, Wall testWall) {
         // We add the testWall to the grid without notifying the observers
         setWallSpaces(testWall, true);
-        // BFS Algo : We take the first position in the queue (= current position), set it visited
-        // and add the neighbours in the queue etc...
+        // BFS algorithm : we take the first position in the queue (= current position), mark it as visited
+        // and add its neighbours to the queue, etc.
         ArrayDeque<Position> queue = new ArrayDeque<>();
         boolean[][] visited = new boolean[m_gridSize][m_gridSize];
         boolean found = false;
         int[][] directions = {{0,1},{0,-1},{1,0},{-1,0}};
         queue.add(start);
         visited[start.getRow()][start.getCol()] = true;
-        // We loop until we found a path to the targetRow or until there is no tile left to explore
+        // We loop until we find a path to the targetPos or until there is no tile left to explore
         while(!queue.isEmpty() && !found) {
             Position current = queue.poll();
             if(current.getRow() == targetPos.getRow() && current.getCol() == targetPos.getCol())
@@ -225,7 +224,7 @@ public class Board {
         return found;
     }
 
-    // Sets the 3 spaces of a wall in the wall grid to true or false
+    // This method sets the 3 spaces of a wall in the wall grid to true or false
     // This method looks like addWall, but without notifying the observers
     private void setWallSpaces(Wall wall, boolean value) {
         int row = wall.getRow();
@@ -241,31 +240,7 @@ public class Board {
         }
     }
 
-    public void addObserver(BoardObserver e)
-    {
-        m_observers.add(e);
-    }
-
-    private void notifyWallPlaced(Wall wall) {
-        for (BoardObserver o : m_observers) {
-            o.updateWallPlaced(wall);
-        }
-    }
-
-    private void notifyWallsCleared() {
-        for (BoardObserver o : m_observers) {
-            o.updateWallsCleared();
-        }
-    }
-
-    public Integer getSize() {
-        return m_gridSize;
-    }
-
-    public int getNbWalls() {
-        return m_walls.size();
-    }
-
+    // This method clears all the walls of the board
     public void clearWalls() {
         m_walls.clear();
         for(int i = 0; i < (2 * m_gridSize - 1); i++)
@@ -278,45 +253,10 @@ public class Board {
         notifyWallsCleared();
     }
 
-    public List<Wall> getWalls() {
-        // We return a copy of the list, which contains copies of the walls,
-        // so that the caller can never reach the board's real walls
-        List<Wall> copy = new ArrayList<>();
-        for (Wall wall : m_walls) {
-            copy.add(new Wall(wall));
-        }
-        return copy;
-    }
-
-    public boolean lineOfSight(Position pacman, Position ghost){
-        if(pacman.isOnTheSameRow(ghost)) {
-            int from = Math.min(ghost.getCol(), pacman.getCol());
-            int to = Math.max(ghost.getCol(), pacman.getCol());
-            for(int i = from; i < to; i ++) {
-                // Same row : between the tiles i and i + 1, the wall space is at column 2 * i + 1
-                if(m_wallGrid[2 * pacman.getRow()][2 * i + 1]) {
-                    return false;
-                }
-            }
-        } else if (pacman.isOnTheSameCol(ghost)) {
-            int from = Math.min(ghost.getRow(), pacman.getRow());
-            int to = Math.max(ghost.getRow(), pacman.getRow());
-            for(int i = from; i < to; i ++) {
-                // Same column : between the tiles i and i + 1, the wall space is at row 2 * i + 1
-                if(m_wallGrid[2* i + 1][2 * pacman.getCol()]) {
-                    return false;
-                }
-            }
-        }else{
-            return false;
-        }
-        return true;
-    }
-
-    
+    // This method returns the possible positions that can be reached from the "current" position
     public ArrayList<Position> posPossible(Position current, ArrayList<Position> posPawn){
-        //Ajout des positions possible
-        ArrayList<Position> positions =  new ArrayList<Position>();
+        // Addition of possible positions
+        ArrayList<Position> positions = new ArrayList<>();
 
         // up, down, left, right
         int[][] classicDirections = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
@@ -324,7 +264,7 @@ public class Board {
         for(int[] d : classicDirections) {
             Position neighbour = new Position(current.getRow() + d[0], current.getCol() + d[1]);
 
-            // The position is outside the board or a wall is in it's way : we continue
+            // The position is outside the board or a wall is in its way : we continue
             if(!isInside(neighbour) || isBlocked(current, neighbour)) {
                 continue;
             }
@@ -358,6 +298,7 @@ public class Board {
         return positions;
     }
 
+    // This method answers the question : is position "pos" already occupied ?
     protected boolean isOccupied(Position pos, ArrayList<Position> posPawn) {
         for (Position pp : posPawn) {
             if (pp.equals(pos)) {
@@ -367,7 +308,69 @@ public class Board {
         return false;
     }
 
+    // This method answers the question : can the position "to" be reached from the position "from" ?
     public boolean canReach(Position from, Position to, ArrayList<Position> posPawn) {
         return isInside(to) && !isBlocked(from, to) && !isOccupied(to, posPawn);
+    }
+
+    // This method checks whether a ghost is in the line of sight of Pac-Man, for PacManGame
+    public boolean lineOfSight(Position pacman, Position ghost){
+        if(pacman.isOnTheSameRow(ghost)) {
+            int from = Math.min(ghost.getCol(), pacman.getCol());
+            int to = Math.max(ghost.getCol(), pacman.getCol());
+            for(int i = from; i < to; i ++) {
+                // Same row : between the tiles i and i + 1, the wall space is at column 2 * i + 1
+                if(m_wallGrid[2 * pacman.getRow()][2 * i + 1]) {
+                    return false;
+                }
+            }
+        } else if (pacman.isOnTheSameCol(ghost)) {
+            int from = Math.min(ghost.getRow(), pacman.getRow());
+            int to = Math.max(ghost.getRow(), pacman.getRow());
+            for(int i = from; i < to; i ++) {
+                // Same column : between the tiles i and i + 1, the wall space is at row 2 * i + 1
+                if(m_wallGrid[2* i + 1][2 * pacman.getCol()]) {
+                    return false;
+                }
+            }
+        }else{
+            return false;
+        }
+        return true;
+    }
+
+    public void addObserver(BoardObserver e)
+    {
+        m_observers.add(e);
+    }
+
+    private void notifyWallPlaced(Wall wall) {
+        for (BoardObserver o : m_observers) {
+            o.updateWallPlaced(wall);
+        }
+    }
+
+    private void notifyWallsCleared() {
+        for (BoardObserver o : m_observers) {
+            o.updateWallsCleared();
+        }
+    }
+
+    public Integer getSize() {
+        return m_gridSize;
+    }
+
+    public int getNbWalls() {
+        return m_walls.size();
+    }
+
+    public List<Wall> getWalls() {
+        // We return a copy of the list, which contains copies of the walls,
+        // so that the caller can never reach the board's real walls
+        List<Wall> copy = new ArrayList<>();
+        for (Wall wall : m_walls) {
+            copy.add(new Wall(wall));
+        }
+        return copy;
     }
 }

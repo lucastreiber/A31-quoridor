@@ -8,18 +8,19 @@ import java.awt.*;
 
 public class PacManInfoPanel extends InfoPanel implements SuperPacGumObserver {
 
-    private JLabel m_nbLivesRemaining;
-    private JLabel m_nbPacGumsEat;
+    private JLabel m_livesRemainingLabel;
+    private JLabel m_pacGumsEatLabel;
 
     public PacManInfoPanel() {
         super();
         Font statFont = new Font("Segoe UI", Font.PLAIN, 14);
-        m_nbLivesRemaining = new JLabel();
-        m_nbLivesRemaining.setFont(statFont);
-        m_nbPacGumsEat = new JLabel();
-        m_nbPacGumsEat.setFont(statFont);
+        m_livesRemainingLabel = new JLabel();
+        m_livesRemainingLabel.setFont(statFont);
+        m_pacGumsEatLabel = new JLabel();
+        m_pacGumsEatLabel.setFont(statFont);
     }
 
+    // This method builds the Pac-Man block : its name, its lives and the eaten super pac-gums
     @Override
     public void setGame(Game game) {
         m_game = game;
@@ -31,12 +32,12 @@ public class PacManInfoPanel extends InfoPanel implements SuperPacGumObserver {
         nameLabel.setForeground(new Color(195,201,0));
         nameLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
 
-        // One block per player : the name, then the 3 stats
+        // Pac-Man's block : its name, then its 2 stats
         add(nameLabel);
         add(Box.createVerticalStrut(5));
-        add(m_nbLivesRemaining);
+        add(m_livesRemainingLabel);
         add(Box.createVerticalStrut(3));
-        add(m_nbPacGumsEat);
+        add(m_pacGumsEatLabel);
         add(Box.createVerticalStrut(3));
 
         add(Box.createVerticalGlue());
@@ -46,12 +47,14 @@ public class PacManInfoPanel extends InfoPanel implements SuperPacGumObserver {
         repaint();
     }
 
+    // This method updates the lives and the eaten super pac-gums of Pac-Man
     @Override
     protected void refresh() {
-        m_nbLivesRemaining.setText("Vies restantes : " + m_game.getLives());
-        m_nbPacGumsEat.setText("Super Pac-Gums mangées : " + m_game.getEatenGums());
+        m_livesRemainingLabel.setText("Vies restantes : " + m_game.getLives());
+        m_pacGumsEatLabel.setText("Super Pac-Gums mangées : " + m_game.getEatenGums());
     }
 
+    // This method is triggered when the super pac-gum is eaten by Pac-Man
     @Override
     public void updateVisibility() {
         refresh();

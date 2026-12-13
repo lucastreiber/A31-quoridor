@@ -6,6 +6,7 @@ import view.panel.BoardPanel;
 
 public class PawnViewFactory {
 
+    // This method creates the view that matches the skin of the pawn
     public PawnView create(Game game, Pawn pawn, BoardPanel board) {
         switch (pawn.getSkin()) {
             case GHOST_SKIN:

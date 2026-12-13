@@ -17,19 +17,20 @@ public class PacManEndScreen extends EndScreen {
         super(controller);
         m_ghostScoreLabel = new JLabel();
         m_pacManScoreLabel = new JLabel();
-        display(m_titleLbl, m_buttonPnl);
+        display(m_titleLabel, m_buttonPanel);
     }
 
+    // This method shows the winning side and the scores of the game
     @Override
     public void setGame(Game game) {
         int winner = game.getWinnerIndex();
         if(winner == 1) {
-            m_winnerLbl.setText("Pac-Man");
-            m_winnerLbl.setForeground(new Color(195,201,0));
+            m_winnerLabel.setText("Pac-Man");
+            m_winnerLabel.setForeground(new Color(195,201,0));
         }
         else {
-            m_winnerLbl.setText("Fantômes");
-            m_winnerLbl.setForeground(ViewStyle.DEFAULT_COLOR);
+            m_winnerLabel.setText("Fantômes");
+            m_winnerLabel.setForeground(ViewStyle.DEFAULT_COLOR);
         }
         m_ghostScoreLabel.setText("Les fantômes ont mangés Pac-Man " + game.getNbPacManDeath() + " fois");
         m_pacManScoreLabel.setText("Pac-Man a mangé " + game.getEatenGums() + " Super Pac-Gums");
@@ -39,13 +40,14 @@ public class PacManEndScreen extends EndScreen {
         m_pacManScoreLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
     }
 
+    // This method places the title, the winner, the scores and the buttons, from top to bottom
     @Override
-    public void display(JLabel titleLbl, JPanel buttonPanel) {
-        // The glue center everything vertically
+    public void display(JLabel titleLabel, JPanel buttonPanel) {
+        // The glue centers everything vertically
         super.add(Box.createVerticalGlue());
-        super.add(titleLbl);
+        super.add(titleLabel);
         super.add(Box.createVerticalStrut(10));
-        super.add(m_winnerLbl);
+        super.add(m_winnerLabel);
         super.add(Box.createVerticalStrut(10));
         super.add(m_ghostScoreLabel);
         super.add(Box.createVerticalStrut(5));

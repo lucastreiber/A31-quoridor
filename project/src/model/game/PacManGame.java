@@ -26,7 +26,6 @@ public class PacManGame extends Game {
     private boolean m_boostNextTurn;
 
     private static final int NB_WALLS = 6;
-    private int m_gridSize;
 
     public PacManGame(Integer gridSize){
         super(gridSize);
@@ -38,7 +37,6 @@ public class PacManGame extends Game {
         m_pacGumEat = false;
         m_turn = Turn.PACMAN;
 
-        m_gridSize = gridSize;
         int last = gridSize - 1;
         int middle = gridSize / 2;
 
@@ -49,59 +47,32 @@ public class PacManGame extends Game {
         addPawn(new GhostPawn(new Position(middle, 0), Location.LEFT));        // cyan ghost
         addPawn(new GhostPawn(new Position(0, middle), Location.TOP));         // orange ghost
 
-        getPawn(m_currentPawnIndex).setHasToPlay(true);
+        m_pacManPawn.setHasToPlay(true);
 
         m_pacManRemainingStep = 2;
         m_ghostRemainingStep = 0;
     }
 
+    // This method checks whether the game is finished
     protected void verifyGameOver() {
         if(isGhostWinner()){
-            setWinner(0);               // 0 dit que les fantômes ont gagné
+            setWinner(0);               // 0 means the ghosts won
         }else if(isPacManWinner()){
-            setWinner(1);               // 1 dit que pacman a gagné
+            setWinner(1);               // 1 means Pac-Man won
         }
     }
 
-    @Override
-    protected boolean canReplay() {
-        return (m_turn == Turn.PACMAN && m_pacManRemainingStep > 0) || m_boostNextTurn;
-    }
-
-    public ArrayList<Pawn> getAllPawn(){
-        ArrayList<Pawn> allPawn = new ArrayList<Pawn>();
-        allPawn.add(m_pacManPawn.copy());
-        for(Pawn p : m_pawns){
-            allPawn.add(p.copy());
-        }
-        return allPawn;
-    }
-
-    @Override
-    public Position getSPGPosition(int index) {
-        return m_listSuperPacGum.get(index).getPosition();
-    }
-
-    @Override
-    public SuperPacGum getSPG(int index) {
-        return m_listSuperPacGum.get(index);
-    }
-
-    @Override
-    public int getRemainingInitialWalls() {
-        return NB_WALLS - getNbWalls();
-    }
-
+    // This method checks whether a wall is valid according to the game rules
     @Override
     public boolean isValidWall(Wall wall){
         if(m_board.isValidWall(wall)){
-            //For each super pacgum, we check whether a path exists between it and Pac-Man.
+            // For each super pac-gum, we check whether a path exists between it and Pac-Man.
             for(SuperPacGum spg : m_listSuperPacGum) {
                 if (!m_board.hasPathToPos(spg.getPosition(), m_pacManPawn.getPosition(), wall)) {
                     return false;
                 }
             }
-            //For each ghost, we check whether a path exists between it and Pac-Man.
+            // For each ghost, we check whether a path exists between it and Pac-Man.
             for(Pawn ghost : m_pawns) {
                 if (!m_board.hasPathToPos(ghost.getPosition(), m_pacManPawn.getPosition(), wall)) {
                     return false;
@@ -112,6 +83,14 @@ public class PacManGame extends Game {
         }
 
         return true;
+    }
+
+    // This method resets a round when Pac-Man dies
+    public void resetRound() {
+        for (int i = 0; i < getNbPawns(); i++) {
+            getPawn(i).resetPosition();
+        }
+        m_pacGumEat = false;
     }
 
     @Override
@@ -139,6 +118,42 @@ public class PacManGame extends Game {
         m_board.addWall(wall4);
         m_board.addWall(wall5);
         m_board.addWall(wall6);
+    }
+
+    // This method checks whether a ghost is on Pac-Man's tile
+    public boolean isGhostOnPacMan() {
+        for (Pawn ghost : m_pawns) {
+            if (!ghost.isEaten() && ghost.getPosition().equals(m_pacManPawn.getPosition())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // This method checks whether Pac-Man has eaten a pac-gum during his turn
+    public boolean justAtePacGum() {
+        Position pac = m_pacManPawn.getPosition();
+        for (int i = 0; i < m_listSuperPacGum.size(); i++) {
+            SuperPacGum spg = m_listSuperPacGum.get(i);
+            if(!spg.isEaten())
+            {
+                if(spg.getPosition().equals(pac)) {
+                    spg.setEaten();
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // This method marks the ghosts eaten by Pac-Man as dead
+    public void updateGhostsLives() {
+        Position pac = m_pacManPawn.getPosition();
+        for (Pawn ghost : m_pawns) {
+            if (ghost.getPosition().equals(pac)) {
+                ((GhostPawn)ghost).setEaten();
+            }
+        }
     }
 
     @Override
@@ -185,11 +200,24 @@ public class PacManGame extends Game {
         return m_board.posPossible(new Position(current), positions);
     }
 
-    public void resetRound() {
-        for (int i = 0; i < getNbPawns(); i++) {
-            getPawn(i).resetPosition();
-        }
-        m_pacGumEat = false;
+    @Override
+    protected boolean canReplay() {
+        return (m_turn == Turn.PACMAN && m_pacManRemainingStep > 0) || m_boostNextTurn;
+    }
+
+    @Override
+    public SuperPacGum getSPG(int index) {
+        return m_listSuperPacGum.get(index);
+    }
+
+    @Override
+    public int getRemainingInitialWalls() {
+        return NB_WALLS - getNbWalls();
+    }
+
+    @Override
+    public int getNbPawns() {
+        return m_pawns.size() + 1;
     }
 
     public boolean isPacManWinner(){
@@ -198,15 +226,6 @@ public class PacManGame extends Game {
 
     public boolean isGhostWinner(){
         return getLives() == 0;
-    }
-
-    public ArrayList<SuperPacGum> getListSuperPacGum(){
-        ArrayList<SuperPacGum> copy = new ArrayList<SuperPacGum>();
-        for(SuperPacGum superPacGum : m_listSuperPacGum){
-            copy.add(new SuperPacGum(superPacGum));
-        }
-
-        return copy;
     }
 
     @Override
@@ -249,48 +268,11 @@ public class PacManGame extends Game {
     }
 
     @Override
-    public boolean isSPGEaten(int index) {
-        return m_listSuperPacGum.get(index).isEaten();
-    }
-
-    public boolean isGhostOnPacMan() {
-        for (Pawn ghost : m_pawns) {
-            if (!ghost.isEaten() && ghost.getPosition().equals(m_pacManPawn.getPosition())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean justAtePacGum() {
-        Position pac = m_pacManPawn.getPosition();
-        for (int i = 0; i < m_listSuperPacGum.size(); i++) {
-            SuperPacGum spg = m_listSuperPacGum.get(i);
-            if(!spg.isEaten())
-            {
-                if(spg.getPosition().equals(pac)) {
-                    spg.setEaten();
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    public void updateGhostsLives() {
-        Position pac = m_pacManPawn.getPosition();
-        for (Pawn ghost : m_pawns) {
-            if (ghost.getPosition().equals(pac)) {
-                ((GhostPawn)ghost).setEaten();
-            }
-        }
-    }
-
-    @Override
     protected boolean canPlay(int index) {
         return !getPawn(index).isEaten();
     }
 
+    // This method finishes the current turn
     @Override
     public void endTurn() {
         if (isGhostOnPacMan() && !m_pacGumEat) {
@@ -305,7 +287,7 @@ public class PacManGame extends Game {
             // Pac-Man just played
             m_pacManRemainingStep --;
             if (m_pacGumEat) {
-                // Pac-Man is boosted, if he is on a ghost tile, he eat it
+                // Pac-Man is boosted, if he is on a ghost tile, he eats it
                 updateGhostsLives();
             }
             if (justAtePacGum()) {
@@ -314,7 +296,7 @@ public class PacManGame extends Game {
                 m_pacManRemainingStep = 0;
             }
             if (m_pacManRemainingStep == 0) {
-                // End of PacMan turn = end of boost
+                // End of Pac-Man's turn = end of boost
                 m_pacGumEat = false;
             }
         } else{
@@ -325,13 +307,13 @@ public class PacManGame extends Game {
         }
         super.endTurn();
         m_turn = (getCurrentPawnIndex() == 0) ? Turn.PACMAN : Turn.GHOST;
-        // Begining of a new PacMan turn
+        // Beginning of a new Pac-Man turn
         if (m_turn == Turn.PACMAN && m_pacManRemainingStep == 0) {
             m_pacGumEat = m_boostNextTurn;
             m_boostNextTurn = false;
             m_pacManRemainingStep = m_pacGumEat ? 3 : 2;
         }else if (m_turn == Turn.GHOST && m_ghostRemainingStep == 0) {
-            // Début du tour d'un fantôme : il n'a pas encore bougé
+            // Beginning of a ghost's turn : it has not moved yet
             boolean seePacMan = m_board.lineOfSight(m_pacManPawn.getPosition(), getCurrentPawnPosition());
             m_ghostRemainingStep = seePacMan ? 2 : 1;
         }

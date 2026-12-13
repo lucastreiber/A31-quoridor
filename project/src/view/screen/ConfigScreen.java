@@ -11,198 +11,200 @@ public class ConfigScreen extends JPanel {
 
     private Controller m_controller;
     // The panel that will show the content below the title Label (we can fill it with any panel,
-    // thanks to the fill() method)
-    private JPanel m_contentPnl;
+    // thanks to the fillContent() method)
+    private JPanel m_contentPanel;
     // The panel that contains the mode selection
-    private JPanel m_modePnl;
+    private JPanel m_modePanel;
     // The panel that contains the classic settings choices
-    private JPanel m_classicSettingsPnl;
-    // The panel that contains the pac-man settings choices
-    private JPanel m_pacManSettingsPnl;
+    private JPanel m_classicSettingsPanel;
+    // The panel that contains the Pac-Man settings choices
+    private JPanel m_pacManSettingsPanel;
     // The user's choices (null = not chosen yet)
     private Integer m_nbPlayers;
     private Integer m_gridSize;
     private Integer m_nbWalls;
     private Boolean m_againstBot;
-    // The button that send us to the game
-    private JButton m_playBtn;
+    // The button that sends us to the game
+    private JButton m_playButton;
 
     public ConfigScreen(Controller controller) {
         m_controller = controller;
         setPreferredSize(new Dimension(850, 650));
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
-        JLabel titleLbl = new JLabel("Quoridor");
+        JLabel titleLabel = new JLabel("Quoridor");
 
-        titleLbl.setFont(new Font("Arial", Font.BOLD, 64));
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 64));
 
-        titleLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // We show the m_contentPnl bellow the title Label
-        m_contentPnl = new JPanel();
-        m_contentPnl.setOpaque(false);
-        m_contentPnl.setAlignmentX(Component.CENTER_ALIGNMENT);
+        // We show the m_contentPanel below the title Label
+        m_contentPanel = new JPanel();
+        m_contentPanel.setOpaque(false);
+        m_contentPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // We fill the m_contentPnl with the m_modePnl that is build in initModeChoice() method
+        // We fill the m_contentPanel with the m_modePanel that is built in initModeChoice() method
         fillContent(initModeChoice());
 
-        // The glue center everything vertically
+        // The glue centers everything vertically
         add(Box.createVerticalGlue());
         add(Box.createVerticalStrut(50));
-        add(titleLbl);
+        add(titleLabel);
         add(Box.createVerticalStrut(50));
-        add(m_contentPnl);
+        add(m_contentPanel);
         add(Box.createVerticalGlue());
     }
 
+    // This method builds the panel where the user chooses the game mode
     private JPanel initModeChoice() {
-        JButton classicModeBtn = new JButton("Mode Classique");
-        JButton pacManModeBtn = new JButton("Mode Pac-Man");
+        JButton classicModeButton = new JButton("Mode Classique");
+        JButton pacManModeButton = new JButton("Mode Pac-Man");
 
         // We customize our JButtons
-        JButton[] buttonsList = {classicModeBtn, pacManModeBtn};
+        JButton[] buttonsList = {classicModeButton, pacManModeButton};
         customizeButtons(buttonsList);
 
         // Same width for all buttons thanks to GridLayout
-        m_modePnl = new JPanel(new GridLayout(0, 1, 0, 15));
-        m_modePnl.setOpaque(false);
-        for (JButton btn : buttonsList) {
-            m_modePnl.add(btn);
+        m_modePanel = new JPanel(new GridLayout(0, 1, 0, 15));
+        m_modePanel.setOpaque(false);
+        for (JButton button : buttonsList) {
+            m_modePanel.add(button);
         }
 
         // We add actions to our buttons
-        classicModeBtn.addActionListener(actionEvent -> {
+        classicModeButton.addActionListener(actionEvent -> {
             fillContent(initClassicSettings());
         });
 
-        pacManModeBtn.addActionListener(actionEvent -> {
+        pacManModeButton.addActionListener(actionEvent -> {
             fillContent(initPacManSettings());
         });
-        m_modePnl.setAlignmentX(Component.CENTER_ALIGNMENT);
+        m_modePanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        return m_modePnl;
+        return m_modePanel;
     }
 
+    // This method builds the panel of the classic mode settings (players, grid, walls, opponent)
     private JPanel initClassicSettings() {
         m_nbPlayers = null;
         m_gridSize = null;
         m_nbWalls = null;
         m_againstBot = null;
 
-        m_classicSettingsPnl = new JPanel();
-        m_classicSettingsPnl.setOpaque(false);
-        m_classicSettingsPnl.setLayout( new GridBagLayout());
+        m_classicSettingsPanel = new JPanel();
+        m_classicSettingsPanel.setOpaque(false);
+        m_classicSettingsPanel.setLayout( new GridBagLayout());
 
-        JLabel nbPlayerLbl = new JLabel("Nombre de joueurs");
-        JLabel gridSizeLbl = new JLabel("Taille de la grille");
-        JLabel nbWallsLbl = new JLabel("Nombre de murs");
-        JLabel botLbl = new JLabel("Adversaire");
-        JButton twoPlayersBtn = new JButton("2 joueurs");
-        JButton fourPlayersBtn = new JButton("4 joueurs");
-        JButton nineGridSizeBtn = new JButton("9x9");
-        JButton elevenGridSizeBtn = new JButton("11x11");
-        JButton eightWallsBtn = new JButton("8");
-        JButton tenWallsBtn = new JButton("10");
-        JButton twelveWallsBtn = new JButton("12");
-        JButton humanBtn = new JButton("Humain");
-        JButton botBtn = new JButton("Ordinateur");
-        m_playBtn = new JButton("Jouer");
-        JButton backBtn = new JButton("Retour");
+        JLabel nbPlayerLabel = new JLabel("Nombre de joueurs");
+        JLabel gridSizeLabel = new JLabel("Taille de la grille");
+        JLabel nbWallsLabel = new JLabel("Nombre de murs");
+        JLabel botLabel = new JLabel("Adversaire");
+        JButton twoPlayersButton = new JButton("2 joueurs");
+        JButton fourPlayersButton = new JButton("4 joueurs");
+        JButton nineGridSizeButton = new JButton("9x9");
+        JButton elevenGridSizeButton = new JButton("11x11");
+        JButton eightWallsButton = new JButton("8");
+        JButton tenWallsButton = new JButton("10");
+        JButton twelveWallsButton = new JButton("12");
+        JButton humanButton = new JButton("Humain");
+        JButton botButton = new JButton("Ordinateur");
+        m_playButton = new JButton("Jouer");
+        JButton backButton = new JButton("Retour");
 
         // We prepare the highlight() method call
-        JButton[] playersGroup = {twoPlayersBtn, fourPlayersBtn};
-        JButton[] gridGroup = {nineGridSizeBtn, elevenGridSizeBtn};
-        JButton[] wallsGroup = {eightWallsBtn, tenWallsBtn, twelveWallsBtn};
-        JButton[] opponentGroup = {humanBtn, botBtn};
+        JButton[] playersGroup = {twoPlayersButton, fourPlayersButton};
+        JButton[] gridGroup = {nineGridSizeButton, elevenGridSizeButton};
+        JButton[] wallsGroup = {eightWallsButton, tenWallsButton, twelveWallsButton};
+        JButton[] opponentGroup = {humanButton, botButton};
 
         // We customize our JButtons
-        JButton[] buttonsList = {twoPlayersBtn, fourPlayersBtn, m_playBtn, nineGridSizeBtn, elevenGridSizeBtn,
-                eightWallsBtn, tenWallsBtn, twelveWallsBtn, humanBtn, botBtn, backBtn};
+        JButton[] buttonsList = {twoPlayersButton, fourPlayersButton, m_playButton, nineGridSizeButton, elevenGridSizeButton,
+                eightWallsButton, tenWallsButton, twelveWallsButton, humanButton, botButton, backButton};
         customizeButtons(buttonsList);
 
-        setButtonEnabled(botBtn, false);
-        setButtonEnabled(m_playBtn, false);
+        setButtonEnabled(botButton, false);
+        setButtonEnabled(m_playButton, false);
 
         // Number of players
-        twoPlayersBtn.addActionListener(actionEvent -> {
+        twoPlayersButton.addActionListener(actionEvent -> {
             m_nbPlayers = 2;
-            // In two player mode, the opponent has to be chosen
+            // In two-player mode, the opponent has to be chosen
             m_againstBot = null;
-            highlight(twoPlayersBtn, playersGroup);
+            highlight(twoPlayersButton, playersGroup);
             highlight(null, opponentGroup);
-            setButtonEnabled(botBtn, true);
+            setButtonEnabled(botButton, true);
             updatePlayButton();
         });
-        fourPlayersBtn.addActionListener(actionEvent -> {
+        fourPlayersButton.addActionListener(actionEvent -> {
             m_nbPlayers = 4;
-            // In four player mode, there is no computer
+            // In four-player mode, there is no computer
             m_againstBot = false;
-            highlight(fourPlayersBtn, playersGroup);
-            highlight(humanBtn, opponentGroup);
-            setButtonEnabled(botBtn, false);
+            highlight(fourPlayersButton, playersGroup);
+            highlight(humanButton, opponentGroup);
+            setButtonEnabled(botButton, false);
             updatePlayButton();
         });
 
         // Grid size
-        nineGridSizeBtn.addActionListener(actionEvent -> {
+        nineGridSizeButton.addActionListener(actionEvent -> {
             m_gridSize = 9;
-            highlight(nineGridSizeBtn, gridGroup);
+            highlight(nineGridSizeButton, gridGroup);
             updatePlayButton();
         });
-        elevenGridSizeBtn.addActionListener(actionEvent -> {
+        elevenGridSizeButton.addActionListener(actionEvent -> {
             m_gridSize = 11;
-            highlight(elevenGridSizeBtn, gridGroup);
+            highlight(elevenGridSizeButton, gridGroup);
             updatePlayButton();
         });
 
         // Number of walls
-        eightWallsBtn.addActionListener(actionEvent -> {
+        eightWallsButton.addActionListener(actionEvent -> {
             m_nbWalls = 8;
-            highlight(eightWallsBtn, wallsGroup);
+            highlight(eightWallsButton, wallsGroup);
             updatePlayButton();
         });
-        tenWallsBtn.addActionListener(actionEvent -> {
+        tenWallsButton.addActionListener(actionEvent -> {
             m_nbWalls = 10;
-            highlight(tenWallsBtn, wallsGroup);
+            highlight(tenWallsButton, wallsGroup);
             updatePlayButton();
         });
-        twelveWallsBtn.addActionListener(actionEvent -> {
+        twelveWallsButton.addActionListener(actionEvent -> {
             m_nbWalls = 12;
-            highlight(twelveWallsBtn, wallsGroup);
+            highlight(twelveWallsButton, wallsGroup);
             updatePlayButton();
         });
 
         // Opponent
-        humanBtn.addActionListener(actionEvent -> {
+        humanButton.addActionListener(actionEvent -> {
             m_againstBot = false;
-            highlight(humanBtn, opponentGroup);
+            highlight(humanButton, opponentGroup);
             updatePlayButton();
         });
-        botBtn.addActionListener(actionEvent -> {
+        botButton.addActionListener(actionEvent -> {
             m_againstBot = true;
-            highlight(botBtn, opponentGroup);
+            highlight(botButton, opponentGroup);
             updatePlayButton();
         });
 
-        // Smaller preferred width for the 3 walls buttons, they are stretched by constraints.fill
-        JButton[] wallsButtons = {eightWallsBtn, tenWallsBtn, twelveWallsBtn};
-        for (JButton btn : wallsButtons) {
-            btn.setPreferredSize(new Dimension(100, btn.getPreferredSize().height));
+        // Smaller preferred width for the 3 wall buttons, they are stretched by constraints.fill
+        JButton[] wallsButtons = {eightWallsButton, tenWallsButton, twelveWallsButton};
+        for (JButton button : wallsButtons) {
+            button.setPreferredSize(new Dimension(100, button.getPreferredSize().height));
         }
 
-        // Back and play buttons (they will be not stretched)
-        JPanel bottomPnl = new JPanel(new GridLayout(1, 2, 120, 0));
-        bottomPnl.setOpaque(false);
-        for (JButton btn : new JButton[] {backBtn, m_playBtn}) {
-            btn.setPreferredSize(new Dimension(180, btn.getPreferredSize().height));
-            bottomPnl.add(btn);
+        // Back and play buttons (they will not be stretched)
+        JPanel bottomPanel = new JPanel(new GridLayout(1, 2, 120, 0));
+        bottomPanel.setOpaque(false);
+        for (JButton button : new JButton[] {backButton, m_playButton}) {
+            button.setPreferredSize(new Dimension(180, button.getPreferredSize().height));
+            bottomPanel.add(button);
         }
 
         // We prepare our buttons
-        backBtn.addActionListener(actionEvent -> {
-            fillContent(m_modePnl);
+        backButton.addActionListener(actionEvent -> {
+            fillContent(m_modePanel);
         });
-        m_playBtn.addActionListener(actionEvent -> {
+        m_playButton.addActionListener(actionEvent -> {
             m_controller.classicCreation(m_nbPlayers, m_gridSize, m_nbWalls, m_againstBot);
         });
 
@@ -217,55 +219,55 @@ public class ConfigScreen extends JPanel {
         constraints.gridy = 0;
         constraints.gridx = 0;
         constraints.gridwidth = 6;
-        m_classicSettingsPnl.add(nbPlayerLbl, constraints);
+        m_classicSettingsPanel.add(nbPlayerLabel, constraints);
 
         constraints.gridy = 1;
         constraints.gridwidth = 3;
         constraints.gridx = 0;
-        m_classicSettingsPnl.add(twoPlayersBtn, constraints);
+        m_classicSettingsPanel.add(twoPlayersButton, constraints);
         constraints.gridx = 3;
-        m_classicSettingsPnl.add(fourPlayersBtn, constraints);
+        m_classicSettingsPanel.add(fourPlayersButton, constraints);
 
         // Grid size
         constraints.gridy = 2;
         constraints.gridx = 0;
         constraints.gridwidth = 6;
-        m_classicSettingsPnl.add(gridSizeLbl, constraints);
+        m_classicSettingsPanel.add(gridSizeLabel, constraints);
 
         constraints.gridy = 3;
         constraints.gridwidth = 3;
         constraints.gridx = 0;
-        m_classicSettingsPnl.add(nineGridSizeBtn, constraints);
+        m_classicSettingsPanel.add(nineGridSizeButton, constraints);
         constraints.gridx = 3;
-        m_classicSettingsPnl.add(elevenGridSizeBtn, constraints);
+        m_classicSettingsPanel.add(elevenGridSizeButton, constraints);
 
         // Number of walls
         constraints.gridy = 4;
         constraints.gridx = 0;
         constraints.gridwidth = 6;
-        m_classicSettingsPnl.add(nbWallsLbl, constraints);
+        m_classicSettingsPanel.add(nbWallsLabel, constraints);
 
         constraints.gridy = 5;
         constraints.gridwidth = 2;
         constraints.gridx = 0;
-        m_classicSettingsPnl.add(eightWallsBtn, constraints);
+        m_classicSettingsPanel.add(eightWallsButton, constraints);
         constraints.gridx = 2;
-        m_classicSettingsPnl.add(tenWallsBtn, constraints);
+        m_classicSettingsPanel.add(tenWallsButton, constraints);
         constraints.gridx = 4;
-        m_classicSettingsPnl.add(twelveWallsBtn, constraints);
+        m_classicSettingsPanel.add(twelveWallsButton, constraints);
 
         // Opponent
         constraints.gridy = 6;
         constraints.gridx = 0;
         constraints.gridwidth = 6;
-        m_classicSettingsPnl.add(botLbl, constraints);
+        m_classicSettingsPanel.add(botLabel, constraints);
 
         constraints.gridy = 7;
         constraints.gridwidth = 3;
         constraints.gridx = 0;
-        m_classicSettingsPnl.add(humanBtn, constraints);
+        m_classicSettingsPanel.add(humanButton, constraints);
         constraints.gridx = 3;
-        m_classicSettingsPnl.add(botBtn, constraints);
+        m_classicSettingsPanel.add(botButton, constraints);
 
         // Back and play buttons
         constraints.gridy = 8;
@@ -275,7 +277,7 @@ public class ConfigScreen extends JPanel {
         constraints.fill = GridBagConstraints.NONE;
         constraints.anchor = GridBagConstraints.CENTER;
         constraints.insets = new Insets(40, 10, 5, 10);
-        m_classicSettingsPnl.add(bottomPnl, constraints);
+        m_classicSettingsPanel.add(bottomPanel, constraints);
 
         // Invisible row : forces the 6 columns to have the same width
         constraints.gridy = 9;
@@ -283,60 +285,61 @@ public class ConfigScreen extends JPanel {
         constraints.insets = new Insets(0, 0, 0, 0);
         for (int col = 0; col < 6; col++) {
             constraints.gridx = col;
-            // We define that each column want 100px of width
-            m_classicSettingsPnl.add(Box.createHorizontalStrut(100), constraints);
+            // We define that each column wants 100px of width
+            m_classicSettingsPanel.add(Box.createHorizontalStrut(100), constraints);
         }
 
-        return m_classicSettingsPnl;
+        return m_classicSettingsPanel;
     }
 
+    // This method builds the panel of the Pac-Man mode settings (grid size)
     private JPanel initPacManSettings() {
-        m_pacManSettingsPnl = new JPanel();
-        m_pacManSettingsPnl.setOpaque(false);
-        m_pacManSettingsPnl.setLayout(new GridBagLayout());
+        m_pacManSettingsPanel = new JPanel();
+        m_pacManSettingsPanel.setOpaque(false);
+        m_pacManSettingsPanel.setLayout(new GridBagLayout());
 
         // Reset the choice if the user comes back to this panel
         m_gridSize = null;
 
-        JLabel gridSizeLbl = new JLabel("Taille de la grille");
-        JButton nineGridSizeBtn = new JButton("9x9");
-        JButton elevenGridSizeBtn = new JButton("11x11");
-        JButton backBtn = new JButton("Retour");
-        m_playBtn = new JButton("Jouer");
+        JLabel gridSizeLabel = new JLabel("Taille de la grille");
+        JButton nineGridSizeButton = new JButton("9x9");
+        JButton elevenGridSizeButton = new JButton("11x11");
+        JButton backButton = new JButton("Retour");
+        m_playButton = new JButton("Jouer");
         // We customize our JButtons
-        JButton[] buttonsList = {nineGridSizeBtn, elevenGridSizeBtn, backBtn, m_playBtn};
+        JButton[] buttonsList = {nineGridSizeButton, elevenGridSizeButton, backButton, m_playButton};
         customizeButtons(buttonsList);
 
-        JButton[] gridGroup = {nineGridSizeBtn, elevenGridSizeBtn};
+        JButton[] gridGroup = {nineGridSizeButton, elevenGridSizeButton};
 
         // "Play" is locked until the grid size is chosen
-        setButtonEnabled(m_playBtn, false);
+        setButtonEnabled(m_playButton, false);
 
         // Grid size
-        nineGridSizeBtn.addActionListener(actionEvent -> {
+        nineGridSizeButton.addActionListener(actionEvent -> {
             m_gridSize = 9;
-            highlight(nineGridSizeBtn, gridGroup);
-            setButtonEnabled(m_playBtn, true);
+            highlight(nineGridSizeButton, gridGroup);
+            setButtonEnabled(m_playButton, true);
         });
-        elevenGridSizeBtn.addActionListener(actionEvent -> {
+        elevenGridSizeButton.addActionListener(actionEvent -> {
             m_gridSize = 11;
-            highlight(elevenGridSizeBtn, gridGroup);
-            setButtonEnabled(m_playBtn, true);
+            highlight(elevenGridSizeButton, gridGroup);
+            setButtonEnabled(m_playButton, true);
         });
 
-        // Back and play buttons (they will be not stretched)
-        JPanel bottomPnl = new JPanel(new GridLayout(1, 2, 90, 0));
-        bottomPnl.setOpaque(false);
-        for (JButton btn : new JButton[] {backBtn, m_playBtn}) {
-            btn.setPreferredSize(new Dimension(180, btn.getPreferredSize().height));
-            bottomPnl.add(btn);
+        // Back and play buttons (they will not be stretched)
+        JPanel bottomPanel = new JPanel(new GridLayout(1, 2, 90, 0));
+        bottomPanel.setOpaque(false);
+        for (JButton button : new JButton[] {backButton, m_playButton}) {
+            button.setPreferredSize(new Dimension(180, button.getPreferredSize().height));
+            bottomPanel.add(button);
         }
 
         // We prepare our buttons
-        backBtn.addActionListener(actionEvent -> {
-            fillContent(m_modePnl);
+        backButton.addActionListener(actionEvent -> {
+            fillContent(m_modePanel);
         });
-        m_playBtn.addActionListener(actionEvent -> {
+        m_playButton.addActionListener(actionEvent -> {
             m_controller.pacManCreation(m_gridSize);
         });
 
@@ -349,14 +352,14 @@ public class ConfigScreen extends JPanel {
         constraints.gridy = 0;
         constraints.gridx = 0;
         constraints.gridwidth = 2;
-        m_pacManSettingsPnl.add(gridSizeLbl, constraints);
+        m_pacManSettingsPanel.add(gridSizeLabel, constraints);
 
         constraints.gridy = 1;
         constraints.gridwidth = 1;
         constraints.gridx = 0;
-        m_pacManSettingsPnl.add(nineGridSizeBtn, constraints);
+        m_pacManSettingsPanel.add(nineGridSizeButton, constraints);
         constraints.gridx = 1;
-        m_pacManSettingsPnl.add(elevenGridSizeBtn, constraints);
+        m_pacManSettingsPanel.add(elevenGridSizeButton, constraints);
 
         // Back and play buttons
         constraints.gridy = 2;
@@ -366,44 +369,37 @@ public class ConfigScreen extends JPanel {
         constraints.fill = GridBagConstraints.NONE;
         constraints.anchor = GridBagConstraints.CENTER;
         constraints.insets = new Insets(40, 10, 5, 10);
-        m_pacManSettingsPnl.add(bottomPnl, constraints);
+        m_pacManSettingsPanel.add(bottomPanel, constraints);
 
-        return m_pacManSettingsPnl;
+        return m_pacManSettingsPanel;
     }
 
+    // This method replaces the panel shown below the title by the given one
     private void fillContent(JPanel newPanel) {
-        m_contentPnl.removeAll();
-        m_contentPnl.add(newPanel);
-        m_contentPnl.revalidate();
-        m_contentPnl.repaint();
+        m_contentPanel.removeAll();
+        m_contentPanel.add(newPanel);
+        m_contentPanel.revalidate();
+        m_contentPanel.repaint();
     }
 
-    // Shows which button of a group is selected
-    private void highlight(JButton selected, JButton[] group) {
-        for (JButton btn : group) {
-            if (btn == selected) {
-                btn.setBackground(SELECTED_COLOR);
+    // This method shows which button of a group is selected
+    private void highlight(JButton selectedButton, JButton[] group) {
+        for (JButton button : group) {
+            if (button == selectedButton) {
+                button.setBackground(SELECTED_COLOR);
             } else {
-                btn.setBackground(DEFAULT_COLOR);
+                button.setBackground(DEFAULT_COLOR);
             }
         }
     }
 
-    // Unlocks "Play" only when every choice has been made
+    // This method unlocks "Play" only when every choice has been made
     private void updatePlayButton() {
         boolean ready = m_nbPlayers != null
                 && m_gridSize != null
                 && m_nbWalls != null
                 && m_againstBot != null;
-        setButtonEnabled(m_playBtn, ready);
-    }
-
-    public void reset() {
-        m_nbPlayers = null;
-        m_gridSize = null;
-        m_nbWalls = null;
-        m_againstBot = null;
-        fillContent(m_modePnl);
+        setButtonEnabled(m_playButton, ready);
     }
 
 }

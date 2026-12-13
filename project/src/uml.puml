@@ -51,6 +51,7 @@ package view {
                 + <<create>> InfoPanel()
                 + {abstract} setGame(game : Game)
                 # {abstract} refresh()
+                + addPawn(pawn : Pawn)
                 + updatePawnMoved()
                 + updatePawnStats()
             }
@@ -58,7 +59,15 @@ package view {
             class ClassicInfoPanel extends InfoPanel {
                 + <<create>> ClassicInfoPanel()
                 + setGame(game : Game)
+                + addPawn(pawn : Pawn)
                 # refresh()
+            }
+
+            class PawnStats {
+                + <<create>> PawnStats(pawn : Pawn, name : String, color)
+                - refresh()
+                + updatePawnMoved()
+                + updatePawnStats()
             }
 
             class PacManInfoPanel extends InfoPanel {
@@ -160,7 +169,7 @@ package view {
 
     package superPacGumView {
         class SuperPacGumView {
-            + <<create>> SuperPacGumView(game : Game, spg : SuperPacGum, board : BoardPanel)
+            + <<create>> SuperPacGumView(spg : SuperPacGum, board : BoardPanel)
             + updateVisibility()
         }
     }
@@ -208,7 +217,6 @@ package model {
             + endTurn()
             # canPlay(index : Integer) : Boolean
             # canReplay() : Boolean
-            # isOccupied(pos : Position) : Boolean
             # setWinner(pawnIndex : Integer)
             + setStep(step : Step)
             - notifyObserversPlacement()
@@ -218,7 +226,6 @@ package model {
             # {abstract} verifyGameOver()
             # isValidMove(pawn : Pawn, newPos : Position) : Boolean
             + getPossibleMoves(current : Position) : Position[*]
-            + {abstract} getAllPawn() : Pawn[*]
             + canPlaceWall(pawn : Pawn, wall : Wall) : Boolean
             + getRemainingInitialWalls() : Integer
             + placeInitialWall(wall : Wall)
@@ -226,8 +233,8 @@ package model {
             + placeRandomWalls()
             + clearWalls()
             + getNbWalls() : Integer
-            + getIsPlacement() : Boolean
-            + getIsPlaying() : Boolean
+            + isPlacement() : Boolean
+            + isPlaying() : Boolean
             + getLives() : Integer
             + getEatenGums() : Integer
             + getNbPacManDeath() : Integer
@@ -238,8 +245,6 @@ package model {
             + addPawnObserver(o : PawnObserver)
             + addPawnObserver(index : Integer, o : PawnObserver)
             + addSPGObserver(index : Integer, o : SuperPacGumObserver)
-            # isInside(pos : Position) : Boolean
-            # isBlocked(from : Position, to : Position) : Boolean
             # getCurrentPawnPosition() : Position
             # getCurrentPawnStartLocation() : Location
             # getPawnStartLocation(index : Integer) : Location
@@ -254,16 +259,12 @@ package model {
             + getCurrentPawnIndex() : Integer
             + getWinnerIndex() : Integer
             + getWalls() : Wall[*]
-            + getRemainingWalls(index : Integer) : Integer
-            + getPlacedWalls(index : Integer) : Integer
-            + getNbMoves(index : Integer) : Integer
         }
 
         class ClassicGame extends Game {
-            - m_nbPlayers : Integer
             + <<create>> ClassicGame(nbPlayers : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
             # verifyGameOver()
-            + getAllPawn() : Pawn[*]
+            + endTurn()
             + canPlaceWall(pawn : Pawn, wall : Wall) : Boolean
             + hasReachedGoal(pos : Position, start : Location) : Boolean
             + hasPathToGoal(pawnIndex : Integer, testWall : Wall) : Boolean
@@ -281,7 +282,7 @@ package model {
             + endTurn()
             # canPlay(index : Integer) : Boolean
             + getPawn(index : Integer) : Pawn
-            + getAllPawn() : Pawn[*]
+            + getNbPawns() : Integer
             + getPossibleMoves(current : Position) : Position[*]
             + isValidWall(wall : Wall) : Boolean
             + resetRound()
@@ -413,7 +414,6 @@ package model {
             + setHasToPlay(bool : Boolean)
             + getHasToPlay() : Boolean
             + {abstract} getSkin() : Skin
-            + {abstract} copy() : Pawn
         }
 
         class ClassicPawn extends Pawn {
@@ -425,7 +425,6 @@ package model {
             + getRemainingWalls() : Integer
             + getPlacedWalls() : Integer
             + getSkin() : Skin
-            + copy() : ClassicPawn
         }
 
         class GhostPawn extends Pawn {
@@ -436,7 +435,6 @@ package model {
             + isEaten() : Boolean
             + resetPosition()
             + getSkin() : Skin
-            + copy() : GhostPawn
         }
 
         class PacManPawn extends Pawn {
@@ -447,7 +445,6 @@ package model {
             + getLifes() : Integer
             + getNbDeath() : Integer
             + getSkin() : Skin
-            + copy() : PacManPawn
         }
 
         interface PawnObserver <<interface>> {
@@ -468,11 +465,32 @@ package model {
             CLASSIC_SKIN
         }
     }
+
+    package bot {
+        class Bot {
+            + <<create>> Bot()
+            + play(game : Game)
+        }
+
+        interface ActionStrategy <<interface>> {
+            + play(game : Game) : Boolean
+        }
+
+        class MovePawn implements ActionStrategy {
+            + <<create>> MovePawn()
+            + play(game : Game) : Boolean
+        }
+
+        class PlaceWall implements ActionStrategy {
+            + <<create>> PlaceWall()
+            + play(game : Game) : Boolean
+        }
+    }
 }
 
 ' --- Main ---
-Main ..left..> Controller : <<create>>
-Main ..down..> MainWindow : <<create>>
+Main ..> Controller : <<create>>
+Main ..> MainWindow : <<create>>
 
 ' --- view ---
 MainWindow ..> Controller : <<use>>
@@ -482,18 +500,23 @@ ConfigScreen ..> ViewStyle : <<use>>
 
 PlacementScreen ..|> BoardObserver
 PlacementScreen ..> Controller : <<use>>
-PlacementScreen "1" o--> "1\n-m_boardPnl" BoardPanel : displays >
+PlacementScreen "1" o--> "1\n-m_boardPanel" BoardPanel : displays >
 PlacementScreen "1" o--> "1\n-m_game" Game : observes >
 PlacementScreen ..> ViewStyle : <<use>>
 
-PlayingScreen "1" o--> "1\n-m_boardPnl" BoardPanel : displays >
-PlayingScreen "1" o--> "1\n-m_infoPnl" InfoPanel : displays >
+PlayingScreen "1" o--> "1\n-m_boardPanel" BoardPanel : displays >
+PlayingScreen "1" o--> "1\n-m_infoPanel" InfoPanel : displays >
 PlayingScreen ..> Controller : <<use>>
+PlayingScreen ..> Game : <<use>>
 
 InfoPanel ..|> PawnObserver
 InfoPanel "1" o--> "1\n#m_game" Game : observes >
-InfoPanel ..> ViewStyle : <<use>>
 PacManInfoPanel ..|> SuperPacGumObserver
+ClassicInfoPanel ..> ViewStyle : <<use>>
+InfoPanel ..> Pawn : <<use>>
+ClassicInfoPanel "1" *--> "*\n-m_stats" PawnStats : contains >
+PawnStats ..|> PawnObserver
+PawnStats "1" o--> "1\n-m_pawn" Pawn : observes >
 
 EndScreen "1" o--> "1\n-m_controller" Controller : uses >
 EndScreen ..> Game : <<use>>
@@ -505,6 +528,7 @@ BoardPanel ..|> PawnObserver
 BoardPanel "1" o--> "1\n-m_controller" Controller : uses >
 BoardPanel "1" o--> "1\n-m_game" Game : observes >
 BoardPanel "1" *--> "0..1\n-m_hoverWall" Wall : previews >
+BoardPanel ..> Orientation : <<use>>
 
 PawnView ..|> PawnObserver
 PawnView ..|> GameObserver
@@ -518,6 +542,7 @@ PawnViewFactory ..> ClassicPawnView : <<create>>
 PawnViewFactory ..> GhostPawnView : <<create>>
 PawnViewFactory ..> PacManPawnView : <<create>>
 PawnViewFactory ..> Skin : <<use>>
+PawnViewFactory ..> Pawn : <<use>>
 
 SuperPacGumView ..|> SuperPacGumObserver
 SuperPacGumView "1" o--> "1\n-m_spg" SuperPacGum : observes >
@@ -541,6 +566,10 @@ Controller "1" o-left-> "1\n-m_game" Game : controls >
 Controller "1" *-down-> "1\n-m_factory" GameFactory : owns >
 Controller "1" *--> "1\n-m_pawnFactory" PawnViewFactory : owns >
 Controller ..> ViewStyle : <<use>>
+Controller ..> Step : <<use>>
+Controller ..> Wall : <<use>>
+Controller ..> Pawn : <<use>>
+Controller ..> SuperPacGum : <<use>>
 
 ' --- model ---
 GameFactory ..> ClassicGame : <<create>>
@@ -566,4 +595,24 @@ PacManGame "1" o--> "1\n-m_turn" Turn : tracks >
 PacManGame "1" *--> "4\n-m_listSuperPacGum" SuperPacGum : contains >
 SuperPacGum "1" o--> "1\n-m_position" Position : occupies >
 SuperPacGum "1" o--> "*\n-m_observers" SuperPacGumObserver : notifies >
+ClassicGame "1" *--> "0..1\n-m_bot" Bot : contains >
+Bot "1" o--> "1\n-m_strategy" ActionStrategy : uses >
+Bot ..> MovePawn : <<create>>
+Bot ..> PlaceWall : <<create>>
+ActionStrategy ..> Game : <<use>>
+
+Game ..> Wall : <<use>>
+Game ..> BoardObserver : <<use>>
+Game ..> PawnObserver : <<use>>
+Game ..> SuperPacGumObserver : <<use>>
+PacManGame ..> Wall : <<create>>
+PacManGame ..> Orientation : <<use>>
+Board ..> Orientation : <<use>>
+Bot ..> Game : <<use>>
+MovePawn ..> Game : <<use>>
+MovePawn ..> Position : <<use>>
+PlaceWall ..> Game : <<use>>
+PlaceWall ..> Position : <<create>>
+PlaceWall ..> Wall : <<create>>
+PlaceWall ..> Orientation : <<use>>
 @enduml

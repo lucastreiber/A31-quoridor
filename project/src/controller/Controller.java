@@ -6,6 +6,8 @@ import model.game.Game;
 import model.game.GameFactory;
 import model.game.GameObserver;
 import model.game.Step;
+import model.pawn.Pawn;
+import model.superPacGum.SuperPacGum;
 import model.superPacGum.SuperPacGumObserver;
 
 import view.*;
@@ -26,12 +28,12 @@ import view.screen.PlayingScreen;
 public class Controller implements GameObserver {
 
     private Game m_game;
-    private GameFactory m_factory;
+    private final GameFactory m_factory;
     private InfoPanel m_infoPanel;
     private EndScreen m_endScreen;
     private MainWindow m_window;
     private boolean m_needWallsPreview;
-    private PawnViewFactory m_pawnFactory = new PawnViewFactory();
+    private final PawnViewFactory m_pawnFactory = new PawnViewFactory();
 
     public Controller() {
         m_factory = new GameFactory();
@@ -43,6 +45,7 @@ public class Controller implements GameObserver {
         m_window.showScreen(configScreen);
     }
 
+    // This method creates a classic game
     public void classicCreation(Integer nbPlayer, Integer gridSize, Integer nbWalls, Boolean againstBot)
     {
         m_game = m_factory.createClassic(nbPlayer, gridSize, nbWalls, againstBot);
@@ -53,6 +56,7 @@ public class Controller implements GameObserver {
         m_game.setStep(Step.PLAYING);
     }
 
+    // This method creates a Pac-Man game
     public void pacManCreation(Integer gridSize)
     {
         m_game = m_factory.createPacMan(gridSize);
@@ -66,13 +70,19 @@ public class Controller implements GameObserver {
         m_game.setStep(Step.PLACEMENT);
     }
 
+    public void startPacMan() {
+        m_game.setStep(Step.PLAYING);
+    }
+
+    // This method warns the game that a pawn wants to move
     public void movePawn(Position target) {
         m_game.movePawn(target);
     }
 
+    // This method warns the game that a pawn wants to place a wall
     public void placeWall(Wall wall) {
-        if (m_game.getIsPlacement()) {
-            // Before the game : initial wall of the Pac-Man mode, no pawn involved
+        if (m_game.isPlacement()) {
+            // Before the game : initial wall placement in the Placement Screen, no pawn involved
             m_game.placeInitialWall(wall);
         } else {
             // During the game : the current player places a wall
@@ -80,22 +90,21 @@ public class Controller implements GameObserver {
         }
     }
 
+    // This method places the fixed walls, from the placement screen
     public void fixedPlacement() {
         m_game.placeFixeWalls();
     }
 
+    // This method places random walls, from the placement screen
     public void randomPlacement() {
         m_game.placeRandomWalls();
-    }
-
-    public void startPacMan() {
-        m_game.setStep(Step.PLAYING);
     }
 
     public void clearWalls() {
         m_game.clearWalls();
     }
 
+    // This method restarts the game : it goes back to the configuration screen
     public void restart() {
         ConfigScreen configScreen = new ConfigScreen(this);
         m_window.showScreen(configScreen);
@@ -103,8 +112,10 @@ public class Controller implements GameObserver {
 
     public void quit() { System.exit(0); }
 
+    // This method is triggered at the end of a turn, when the next pawn has to play
     public void updateCurrentPawn() {}
 
+    // This method is triggered when the game goes into the placement step
     public void updatePlacement() {
         BoardPanel boardPanel = new BoardPanel(this, true);
         m_game.addBoardObserver(boardPanel);
@@ -116,6 +127,7 @@ public class Controller implements GameObserver {
         m_window.showScreen(placementScreen);
     }
 
+    // This method is triggered when the game goes into the playing step
     public void updatePlaying() {
         BoardPanel boardPanel = new BoardPanel(this, m_needWallsPreview);
         m_game.addBoardObserver(boardPanel);
@@ -130,23 +142,29 @@ public class Controller implements GameObserver {
         m_window.showScreen(playingScreen);
     }
 
+    // This method is triggered when the game is over
     public void updateEnd() {
         m_endScreen.setGame(m_game);
         m_window.showScreen(m_endScreen);
     }
 
+    // This method creates the PawnViews and the SuperPacGumViews for the board
+    // These views observe a real Pawn/SuperPacGum of the game
     private void createBoardViews(BoardPanel boardPanel) {
         ViewStyle.resetPawnStyles();
         for (int i = 0; i < m_game.getNbPawns(); i++) {
-            PawnView pv = m_pawnFactory.create(m_game, m_game.getPawn(i), boardPanel);
+            Pawn pawn = m_game.getPawn(i);
+            PawnView pv = m_pawnFactory.create(m_game, pawn, boardPanel);
             boardPanel.add(pv);
-            m_game.addPawnObserver(i, pv);
+            pawn.addObserver(pv);
             m_game.addObserver(pv);
+            m_infoPanel.addPawn(pawn);
         }
         for (int i = 0; i < m_game.getNbSPG(); i++) {
-            SuperPacGumView spgv = new SuperPacGumView(m_game, m_game.getSPG(i), boardPanel);
+            SuperPacGum spg = m_game.getSPG(i);
+            SuperPacGumView spgv = new SuperPacGumView(spg, boardPanel);
+            spg.addObserver(spgv);
             boardPanel.add(spgv);
-            m_game.addSPGObserver(i, spgv);
         }
     }
 }

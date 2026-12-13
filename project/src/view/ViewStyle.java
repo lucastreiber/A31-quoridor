@@ -15,33 +15,35 @@ public final class ViewStyle {
     private static int m_currentColorIndex = 0;
     private static int m_currentGhostIndex = 0;
 
-    // This class is for utility only : nobody needs to create a ViewStyle object
+    // This constructor is private : ViewStyle is a utility class, nobody needs to create a ViewStyle object
     private ViewStyle() { }
 
+    // This method gives the same style to all the given buttons
     public static void customizeButtons(JButton[] myList) {
 
-        for (JButton btn : myList) {
-            btn.setFont(new Font("Arial", Font.BOLD, 18));
-            btn.setForeground(Color.WHITE);
+        for (JButton button : myList) {
+            button.setFont(new Font("Arial", Font.BOLD, 18));
+            button.setForeground(Color.WHITE);
 
-            btn.setBackground(DEFAULT_COLOR);
-            btn.setOpaque(true);
-            btn.setBorderPainted(false);
-            btn.setFocusPainted(false);
-            btn.setPreferredSize(BUTTON_SIZE);
+            button.setBackground(DEFAULT_COLOR);
+            button.setOpaque(true);
+            button.setBorderPainted(false);
+            button.setFocusPainted(false);
+            button.setPreferredSize(BUTTON_SIZE);
 
-            btn.setBorder(BorderFactory.createEmptyBorder(10, 25, 10, 25));
-            btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            button.setBorder(BorderFactory.createEmptyBorder(10, 25, 10, 25));
+            button.setCursor(new Cursor(Cursor.HAND_CURSOR));
         }
 
     }
 
-    public static void setButtonEnabled(JButton btn, boolean enabled) {
-        btn.setEnabled(enabled);
-        btn.setBackground(enabled ? DEFAULT_COLOR : Color.GRAY);
+    // This method enables or disables a button, and greys it out when it is disabled
+    public static void setButtonEnabled(JButton button, boolean enabled) {
+        button.setEnabled(enabled);
+        button.setBackground(enabled ? DEFAULT_COLOR : Color.GRAY);
     }
 
-    // Loads an image from the resources of the program, or returns null if it is not found
+    // This method loads an image from the resources of the program, or returns null if it is not found
     public static Image loadImage(String path) {
         try {
             return ImageIO.read(ViewStyle.class.getResource(path));
@@ -51,6 +53,7 @@ public final class ViewStyle {
         }
     }
 
+    // This method gives the color of the next classic pawn : each pawn gets the next color of the list
     public static Color getNextClassicColor()  {
         Color ret = CLASSIC_PAWN_COLORS[m_currentColorIndex];
         int next = (m_currentColorIndex + 1) % CLASSIC_PAWN_COLORS.length;
@@ -58,6 +61,7 @@ public final class ViewStyle {
         return ret;
     }
 
+    // This method gives the image of the next ghost : each ghost gets the next image of the list
     public static Image getNextGhostIcon()  {
         Image ret = GHOST_PAWN_IMAGES[m_currentGhostIndex];
         int next = (m_currentGhostIndex + 1) % GHOST_PAWN_IMAGES.length;
@@ -65,7 +69,7 @@ public final class ViewStyle {
         return ret;
     }
 
-    // Called before creating the pawn views : player 1 is always red, the first ghost always the same
+    // This method is called before creating the pawn views : player 1 is always red, the first ghost always the same
     public static void resetPawnStyles() {
         m_currentColorIndex = 0;
         m_currentGhostIndex = 0;

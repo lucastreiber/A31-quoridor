@@ -2,19 +2,23 @@ package model.game;
 
 import model.board.Position;
 import model.board.Wall;
+import model.bot.Bot;
 import model.pawn.ClassicPawn;
 import model.pawn.Location;
 import model.pawn.Pawn;
 
-import java.util.ArrayList;
-
 public class ClassicGame extends Game {
 
-    private Integer m_nbPlayers;
+    // The computer player, null when two humans play
+    private Bot m_bot;
+    // Against the bot, the human is the first pawn and the bot the second one
+    private static final int BOT_INDEX = 1;
 
     public ClassicGame(Integer nbPlayers, Integer gridSize, Integer nbWalls, Boolean againstBot){
         super(gridSize);
-        m_nbPlayers = nbPlayers;
+        if (againstBot) {
+            m_bot = new Bot();
+        }
         int last = gridSize - 1;
         int middle = gridSize / 2;
 
@@ -27,49 +31,37 @@ public class ClassicGame extends Game {
         if (nbPlayers == 4) {
             addPawn(new ClassicPawn(new Position(middle, last), Location.RIGHT, nbWalls));
         }
-        getPawn(m_currentPawnIndex).setHasToPlay(true);
+        m_pawns.getFirst().setHasToPlay(true);
     }
 
+    // This method checks whether the game is finished
     protected void verifyGameOver() {
         if (hasReachedGoal(getCurrentPawnPosition(), getCurrentPawnStartLocation())) {
             setWinner(getCurrentPawnIndex());
         }
     }
 
-    public ArrayList<Pawn> getAllPawn(){
-        ArrayList<Pawn> allPawn = new ArrayList<Pawn>();
-        for(Pawn p : m_pawns){
-            allPawn.add(p.copy());
-        }
-        return allPawn;
-    }
-
-    public boolean canReach(Position from, Position to) {
-        return isInside(to) && !isBlocked(from, to) && !isOccupied(to);
-    }
-
+    // This method checks whether a pawn can place a wall
     @Override
     public boolean canPlaceWall(Pawn pawn, Wall wall) {
-        // The player must still have walls
-        if (((ClassicPawn)pawn).getRemainingWalls() == 0) {
-            System.out.println("Le pion n'a plus de mur !");
+        // The pawn must still have walls
+        if (pawn.getRemainingWalls() == 0) {
             return false;
         }
         // The wall must be inside the grid, without overlapping or crossing another wall
         if (!isValidWall(wall)) {
-            System.out.println("Le placement n'est pas valide !");
             return false;
         }
         // Every pawn must still be able to reach its goal with this new wall
         for (int i = 0; i < getNbPawns(); i++) {
             if (!hasPathToGoal(i, wall)) {
-                System.out.println("Impossible d'empêcher un pion d'atteindre son but !");
                 return false;
             }
         }
         return true;
     }
 
+    // This method checks whether the "pos" Position is the goal position for the "start" Location
     public boolean hasReachedGoal(Position pos, Location start) {
         int last = getBoardSize() - 1;
         switch (start) {
@@ -81,6 +73,7 @@ public class ClassicGame extends Game {
         }
     }
 
+    // This method checks whether a pawn can still reach its destination even if the "testWall" is placed
      public boolean hasPathToGoal(int pawnIndex, Wall testWall) {
         Position startPos = getPawnPosition(pawnIndex);
         Location startLoc = getPawnStartLocation(pawnIndex);
@@ -99,8 +92,19 @@ public class ClassicGame extends Game {
         }
     }
 
+    // This method answers the question: What happens after a wall is placed ?
     @Override
     protected void afterWallPlaced(Pawn pawn) {
         ((ClassicPawn)pawn).useWall();
+    }
+
+    // This method finishes the current turn
+    @Override
+    public void endTurn() {
+        super.endTurn();
+        // If the game goes on and it is now the bot's turn, it plays immediately
+        if (m_bot != null && getWinnerIndex() == -1 && getCurrentPawnIndex() == BOT_INDEX) {
+            m_bot.play(this);
+        }
     }
 }

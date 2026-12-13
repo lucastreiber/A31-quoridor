@@ -9,6 +9,7 @@ public class Wall {
         m_orientation = ori;
     }
 
+    // This constructor creates a copy of the given wall
     public Wall(Wall other) {
         m_orientation = other.getOrientation();
         m_position = other.getPosition();

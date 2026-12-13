@@ -9,8 +9,6 @@ import model.game.GameObserver;
 import model.pawn.PawnObserver;
 
 import controller.Controller;
-import view.superPacGumView.SuperPacGumView;
-import view.pawnView.PawnView;
 
 import javax.swing.*;
 import java.awt.*;
@@ -22,19 +20,17 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
 
     // The wall under the mouse, highlighted in yellow (null if none)
     private Wall m_hoverWall;
-    // Should we preview the walls placements ?
+    // Should we preview the wall placements ?
     private boolean m_needPreview;
     // Size of a tile
     private int m_tileSize;
     // Space between two tiles, where the walls are drawn
     private static final int GAP = 10;
-    // Margin top
+    // Top margin
     private static final int MARGIN = 50;
 
     private Game m_game;
     private Controller m_controller;
-    private ArrayList<PawnView> m_pawnsView = new ArrayList<>();
-    private ArrayList<SuperPacGumView> m_spgView = new ArrayList<>();
 
     public BoardPanel(Controller controller, boolean needPreview) {
         m_controller = controller;
@@ -64,8 +60,8 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
 
     }
 
-    // Called when the user clicks on the board.
-    // Converts the click (in pixels) into an action :
+    // This method is called when the user clicks on the board.
+    // It converts the click (in pixels) into an action :
     // - on a tile : asks the controller to move the current pawn to this tile
     // - in a space between two tiles : asks the controller to place the wall computed by wallAt()
     private void handleClick(int x, int y) {
@@ -91,8 +87,8 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         }
     }
 
-    // Converts a mouse position into the wall that would be placed there,
-    // or null if the mouse is not in a space between two tiles
+    // This method converts a mouse position into the wall that would be placed there,
+    // or returns null if the mouse is not in a space between two tiles
     private Wall wallAt(int x, int y) {
         if (m_game == null || x < MARGIN || y < MARGIN) {
             return null;
@@ -125,6 +121,7 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         return null;
     }
 
+    // This method draws a wall in the space between the tiles
     private void drawWall(Graphics g, Wall wall) {
         Position p = wall.getPosition();
         if (wall.getOrientation() == Orientation.HORIZONTAL) {
@@ -136,7 +133,7 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         }
     }
 
-    // This method is called by MainWindow when the game starts
+    // This method is called by the controller when the game starts
     public void setGame(Game game) {
         m_game = game;
         if(game.getBoardSize() == 9) {
@@ -152,7 +149,7 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         repaint();
     }
 
-    // This method redefine the original paintComponent() method from JComponent, which is called by repaint
+    // This method overrides the original paintComponent() method from JComponent, which is called by repaint
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -188,25 +185,25 @@ public class BoardPanel extends JPanel implements BoardObserver, PawnObserver, G
         return m_tileSize;
     }
 
-    public ArrayList<PawnView> getPawnsView() {
-        return m_pawnsView;
-    }
-
-    public ArrayList<SuperPacGumView> getSPGView() {
-        return m_spgView;
-    }
-
-    // These methods return pixel coordinates of the top-left corner of a tile
+    // This method returns the x pixel coordinate of the left side of a column
     public int x(int col) { return MARGIN + col * (m_tileSize + GAP); }
+    // This method returns the y pixel coordinate of the top side of a row
     public int y(int row) { return MARGIN + row * (m_tileSize + GAP); }
 
-    // These methods are for notifications receipt : we just repaint the board
+    // This method is triggered when a wall is placed on the board
     public void updateWallPlaced(Wall wall) { repaint(); }
+    // This method is triggered when all the walls of the board are cleared
     public void updateWallsCleared() { repaint(); }
+    // This method is triggered when the pawn moves to another tile (or goes back to its start position)
     public void updatePawnMoved() { repaint(); }
+    // This method is triggered when the stats of the pawn change (wall placed, life lost, ghost eaten)
     public void updatePawnStats() { repaint(); }
+    // This method is triggered at the end of a turn, when the next pawn has to play
     public void updateCurrentPawn() { repaint(); }
+    // This method is triggered when the game goes into the placement step
     public void updatePlacement() {}
+    // This method is triggered when the game goes into the playing step
     public void updatePlaying() {}
+    // This method is triggered when the game is over
     public void updateEnd() {}
 }

@@ -7,7 +7,6 @@ import model.board.Wall;
 import model.pawn.Location;
 import model.pawn.Pawn;
 import model.pawn.PawnObserver;
-import model.pawn.Skin;
 import model.superPacGum.SuperPacGum;
 import model.superPacGum.SuperPacGumObserver;
 
@@ -33,7 +32,7 @@ public abstract class Game {
         m_winnerIndex = -1;
     }
 
-    // Called by the controller when the user clicks a cell (or by the bot)
+    // This method is called by the controller when the user clicks a cell (or by the bot)
     public void movePawn(Position target) {
         if (m_over) {
             return;
@@ -47,6 +46,7 @@ public abstract class Game {
         endTurn();
     }
 
+    // This method is called by the controller when the user clicks a wall space
     public void placeWall(Wall wall) {
         if (m_over) {
             return;
@@ -62,9 +62,9 @@ public abstract class Game {
         endTurn();
     }
 
+    // This method finishes the current turn
     public void endTurn() {
         // Different for each game mode
-
         verifyGameOver();
         if (m_over) {
             setStep(Step.END);
@@ -80,20 +80,13 @@ public abstract class Game {
         }
     }
 
-    protected boolean isOccupied(Position pos) {
-        for (Pawn p : m_pawns) {
-            if (p.getPosition().equals(pos)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
+    // This method sets the winner of the game
     protected void setWinner(int pawnIndex) {
         m_over = true;
         m_winnerIndex = pawnIndex;
     }
 
+    // This method changes the current Step of the game
     public void setStep(Step step)
     {
         m_currentStep = step;
@@ -110,9 +103,26 @@ public abstract class Game {
         }
     }
 
-    // Subscribes an observer to one pawn only
-    public void addPawnObserver(int index, PawnObserver o) {
-        getPawn(index).addObserver(o);
+    // This method is different for each game mode
+    protected abstract void verifyGameOver();
+
+    // This method checks whether a move is valid
+    protected boolean isValidMove(Pawn pawn, Position newPos) {
+        return getPossibleMoves(pawn.getPosition()).contains(newPos);
+    }
+
+    // This method returns the possible positions that can be reached from the "current" position
+    public ArrayList<Position> getPossibleMoves(Position current){
+        ArrayList<Position> posPawn = new ArrayList<>();
+        for(Pawn p : m_pawns){
+            posPawn.add(new Position(p.getPosition()));
+        }
+        return m_board.posPossible(new Position(current), posPawn);
+    }
+
+    // This method clears the walls of the game
+    public void clearWalls() {
+        m_board.clearWalls();
     }
 
     private void notifyObserversPlacement()
@@ -139,76 +149,13 @@ public abstract class Game {
         }
     }
 
-    // Methods that are different for each game mode
-    protected abstract void verifyGameOver();
-
-    protected boolean isValidMove(Pawn pawn, Position newPos) {
-        return getPossibleMoves(pawn.getPosition()).contains(newPos);
-    }
-
-    public ArrayList<Position> getPossibleMoves(Position current){
-        ArrayList<Position> posPawn = new ArrayList<Position>();
-        for(Pawn p : m_pawns){
-            posPawn.add(new Position(p.getPosition()));
+    private void notifyCurrentPawn() {
+        for (GameObserver o : m_observers) {
+            o.updateCurrentPawn();
         }
-        return m_board.posPossible(new Position(current), posPawn);
-    }
-
-    public int getLives() {return 0;}
-
-    public int getEatenGums() {return 0;}
-
-    public abstract ArrayList<Pawn> getAllPawn();
-
-    public boolean canPlaceWall(Pawn pawn, Wall wall) {
-        return false;
-    }
-
-    // The four methods below are redefined in PacMan game and are use by the Placement Screen
-    public int getRemainingInitialWalls() {
-        return 0;
-    }
-    public void placeInitialWall(Wall wall) {}
-    public void placeFixeWalls() {}
-    public void placeRandomWalls() {}
-
-    public void clearWalls() {
-        m_board.clearWalls();
-    }
-
-    public int getNbWalls() {
-        return m_board.getNbWalls();
-    }
-
-    public boolean getIsPlacement() {
-        return m_currentStep == Step.PLACEMENT ? true : false;
-    }
-
-    public boolean getIsPlaying() {
-        return m_currentStep == Step.PLAYING ? true : false;
-    }
-
-    public boolean getIsEnd() {
-        return m_currentStep == Step.END ? true : false;
-    }
-
-    public Skin getSkin(int index) {
-        return getPawn(index).getSkin();
-    }
-
-    public SuperPacGum getSPG(int index) {return null;}
-
-    public Position getSPGPosition(int index) {
-        return null;
-    }
-
-    public int getNbSPG() {
-        return 0;
     }
 
     public void addSPGObserver(int index, SuperPacGumObserver o) {}
-
-    public boolean isSPGEaten(int index) { return false; }
 
     public void addObserver(GameObserver e)
     {
@@ -225,14 +172,48 @@ public abstract class Game {
         }
     }
 
-    private void notifyCurrentPawn() {
-        for (GameObserver o : m_observers) {
-            o.updateCurrentPawn();
-        }
+    public boolean canPlaceWall(Pawn pawn, Wall wall) {
+        return false;
     }
 
-    public boolean isPawnEaten(int index) {
-        return getPawn(index).isEaten();
+    public void placeInitialWall(Wall wall) {}
+
+    public void placeFixeWalls() {}
+
+    public void placeRandomWalls() {}
+
+    protected void afterWallPlaced(Pawn pawn) { }
+
+    public int getRemainingInitialWalls() {
+        return 0;
+    }
+
+    protected boolean isValidWall(Wall wall) {return m_board.isValidWall(wall);}
+
+    public int getNbWalls() {
+        return m_board.getNbWalls();
+    }
+
+    public List<Wall> getWalls() {return m_board.getWalls();}
+
+    public SuperPacGum getSPG(int index) {return null;}
+
+    public int getNbSPG() {
+        return 0;
+    }
+
+    public int getLives() {return 0;}
+
+    public int getEatenGums() {return 0;}
+
+    public int getNbPacManDeath() {return 0;}
+
+    public boolean isPlacement() {
+        return m_currentStep == Step.PLACEMENT ? true : false;
+    }
+
+    public boolean isPlaying() {
+        return m_currentStep == Step.PLAYING ? true : false;
     }
 
     protected boolean canPlay(int index) {
@@ -240,12 +221,6 @@ public abstract class Game {
     }
 
     protected boolean canReplay() {return false;}
-
-    protected void afterWallPlaced(Pawn pawn) { }
-
-    protected boolean isInside(Position pos) {return m_board.isInside(pos);}
-
-    protected boolean isBlocked(Position from, Position to) {return m_board.isBlocked(from, to);}
 
     protected Position getCurrentPawnPosition() {
         // We return a copy of the original Position to preserve the strong encapsulation
@@ -268,12 +243,7 @@ public abstract class Game {
         return m_board.hasPathToCol(start, targetCol, testWall);
     }
 
-    protected boolean isValidWall(Wall wall) {
-        return m_board.isValidWall(wall);
-    }
-
     protected void addPawn(Pawn pawn) {m_pawns.add(pawn);}
-    protected void clearPawn(){m_pawns.clear();}
 
     public int getBoardSize() {
         return m_board.getSize();
@@ -284,26 +254,12 @@ public abstract class Game {
     }
 
     public int getNbPawns() {
-        return getAllPawn().size();
+        return m_pawns.size();
     }
-
-    public int getNbPacManDeath() {return 0;}
 
     public Position getPawnPosition(int index) {
         // We return a copy of the original Position to preserve the strong encapsulation
         return new Position(getPawn(index).getPosition());
-    }
-
-    public int getRemainingWalls(int index) {
-        return getPawn(index).getRemainingWalls();
-    }
-
-    public int getPlacedWalls(int index) {
-        return getPawn(index).getPlacedWalls();
-    }
-
-    public int getNbMoves(int index) {
-        return getPawn(index).getNbMoves();
     }
 
     public int getCurrentPawnIndex() {
@@ -313,6 +269,4 @@ public abstract class Game {
     public int getWinnerIndex() {
         return m_winnerIndex;
     }
-
-    public List<Wall> getWalls() {return m_board.getWalls();}
 }

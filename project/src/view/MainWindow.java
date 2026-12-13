@@ -15,6 +15,7 @@ public class MainWindow extends JFrame {
         setLocationRelativeTo(null);
     }
 
+    // This method replaces the content of the window by the given screen
     public void showScreen(JPanel screen) {
         setContentPane(screen);
         revalidate();

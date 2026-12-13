@@ -11,22 +11,10 @@ public class GhostPawn extends Pawn {
         m_isEaten = false;
     }
 
-    public GhostPawn(GhostPawn other){
-        super(other.getPosition(),other.getStartLocation());
-        m_isEaten = other.isEaten();
-    }
-
     @Override
     public Skin getSkin() {
         return Skin.GHOST_SKIN;
     }
-
-    public GhostPawn copy() {
-        return new GhostPawn(this);
-    }
-
-    @Override
-    public boolean isGhost() { return true; }
 
     public void setEaten() {
         m_isEaten = true;

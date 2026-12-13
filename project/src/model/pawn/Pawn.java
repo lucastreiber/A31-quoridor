@@ -7,9 +7,9 @@ import java.util.ArrayList;
 public abstract class Pawn {
 
     private ArrayList<PawnObserver> m_observers;
-    private Location m_startLocation;
+    private final Location m_startLocation;
     private Position m_position;
-    private Position m_startPosition;
+    private final Position m_startPosition;
     private int m_nbMoves;
     private boolean m_hasToPlay;
 
@@ -56,17 +56,11 @@ public abstract class Pawn {
         return m_nbMoves;
     }
 
-    public boolean isGhost() {
-        return false;
-    }
-
     public abstract Skin getSkin();
 
-    // By default, a pawn has no walls
+    // These methods return 0 by default : a pawn has no walls (they are redefined in ClassicPawn)
     public int getRemainingWalls() { return 0; }
     public int getPlacedWalls()    { return 0; }
-
-    public abstract Pawn copy();
 
     public void resetPosition() {
         m_position = m_startPosition;

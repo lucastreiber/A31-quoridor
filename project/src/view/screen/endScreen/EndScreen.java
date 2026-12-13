@@ -11,9 +11,9 @@ import static view.ViewStyle.*;
 public abstract class EndScreen extends JPanel {
 
     private Controller m_controller;
-    protected JLabel m_winnerLbl;
-    protected JLabel m_titleLbl;
-    protected JPanel m_buttonPnl;
+    protected JLabel m_winnerLabel;
+    protected JLabel m_titleLabel;
+    protected JPanel m_buttonPanel;
 
     public EndScreen(Controller controller)
     {
@@ -21,44 +21,45 @@ public abstract class EndScreen extends JPanel {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
         // We declare our screen components
-        m_titleLbl = new JLabel("Vainqueur :");
-        m_winnerLbl = new JLabel();
-        JButton replayBtn = new JButton("Rejouer");
-        JButton quitBtn = new JButton("Quitter");
+        m_titleLabel = new JLabel("Vainqueur :");
+        m_winnerLabel = new JLabel();
+        JButton replayButton = new JButton("Rejouer");
+        JButton quitButton = new JButton("Quitter");
 
-        m_titleLbl.setFont(new Font("Arial", Font.BOLD, 40));
-        m_winnerLbl.setFont(new Font("Arial", Font.BOLD, 64));
+        m_titleLabel.setFont(new Font("Arial", Font.BOLD, 40));
+        m_winnerLabel.setFont(new Font("Arial", Font.BOLD, 64));
 
         // Same width for all buttons thanks to GridLayout
-        m_buttonPnl = new JPanel(new GridLayout(0, 1, 0, 15));
-        m_buttonPnl.setOpaque(false);
-        m_buttonPnl.add(replayBtn);
-        m_buttonPnl.add(quitBtn);
+        m_buttonPanel = new JPanel(new GridLayout(0, 1, 0, 15));
+        m_buttonPanel.setOpaque(false);
+        m_buttonPanel.add(replayButton);
+        m_buttonPanel.add(quitButton);
 
         // We add actions to our buttons
-        replayBtn.addActionListener(actionEvent -> {
+        replayButton.addActionListener(actionEvent -> {
             m_controller.restart();
         });
-        quitBtn.addActionListener(actionEvent -> {
+        quitButton.addActionListener(actionEvent -> {
             m_controller.quit();
         });
 
         // We customize our JButtons
-        JButton[] buttonsList = {replayBtn, quitBtn};
+        JButton[] buttonsList = {replayButton, quitButton};
         customizeButtons(buttonsList);
 
         // We prevent BoxLayout from stretching the panel
-        m_buttonPnl.setMaximumSize(m_buttonPnl.getPreferredSize());
+        m_buttonPanel.setMaximumSize(m_buttonPanel.getPreferredSize());
 
         // Everything is centered horizontally
-        m_titleLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
-        m_winnerLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
-        m_buttonPnl.setAlignmentX(Component.CENTER_ALIGNMENT);
+        m_titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        m_winnerLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        m_buttonPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
     }
 
-    // Called by MainWindow when the game is over : we read the result once
+    // This method is called by the controller when the game is over : we read the result once
     public abstract void setGame(Game game);
 
-    public abstract void display(JLabel titleLbl, JPanel m_buttonPnl);
+    // This method places the components of the screen, from top to bottom
+    public abstract void display(JLabel titleLabel, JPanel m_buttonPanel);
 }

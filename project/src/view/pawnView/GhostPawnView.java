@@ -16,6 +16,7 @@ public class GhostPawnView extends PawnView {
         setIcon(ViewStyle.getNextGhostIcon());
     }
 
+    // This method draws the image of the ghost, unless it has been eaten
     @Override
     public void draw(Graphics g, int x, int y, int size) {
         if (m_pawn.isEaten()) {
@@ -24,6 +25,7 @@ public class GhostPawnView extends PawnView {
         g.drawImage(getIcon(), x, y, size, size, null);
     }
 
+    // This method draws a rounded square around the ghost
     @Override
     public void drawStroke(Graphics2D g2, int x, int y, int size) {
         g2.drawRoundRect(x - 3, y - 3, size + 6, size + 6, 12, 12);

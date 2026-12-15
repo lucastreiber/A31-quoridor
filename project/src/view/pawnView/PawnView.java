@@ -44,12 +44,12 @@ public abstract class PawnView extends JComponent implements PawnObserver, GameO
     }
 
     // This method draws the pawn in the given square (different for each skin)
-    public abstract void draw(Graphics g, int x, int y, int size);
+    protected abstract void draw(Graphics g, int x, int y, int size);
     // This method draws the outline that shows the pawn that has to play
-    public abstract void drawStroke(Graphics2D g2, int x, int y, int size);
+    protected abstract void drawStroke(Graphics2D g2, int x, int y, int size);
 
     // This method moves the component onto the tile of the pawn
-    public void updatePosition() {
+    private void updatePosition() {
         Position p = m_pawn.getPosition();
         int size = m_board.getTileSize();
         setBounds(m_board.x(p.getCol()), m_board.y(p.getRow()), size, size);

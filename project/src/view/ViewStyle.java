@@ -44,7 +44,7 @@ public final class ViewStyle {
     }
 
     // This method loads an image from the resources of the program, or returns null if it is not found
-    public static Image loadImage(String path) {
+    private static Image loadImage(String path) {
         try {
             return ImageIO.read(ViewStyle.class.getResource(path));
         } catch (Exception e) {

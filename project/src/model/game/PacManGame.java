@@ -64,7 +64,7 @@ public class PacManGame extends Game {
 
     // This method checks whether a wall is valid according to the game rules
     @Override
-    public boolean isValidWall(Wall wall){
+    protected boolean isValidWall(Wall wall){
         if(m_board.isValidWall(wall)){
             // For each super pac-gum, we check whether a path exists between it and Pac-Man.
             for(SuperPacGum spg : m_listSuperPacGum) {
@@ -86,7 +86,7 @@ public class PacManGame extends Game {
     }
 
     // This method resets a round when Pac-Man dies
-    public void resetRound() {
+    private void resetRound() {
         for (int i = 0; i < getNbPawns(); i++) {
             getPawn(i).resetPosition();
         }
@@ -121,7 +121,7 @@ public class PacManGame extends Game {
     }
 
     // This method checks whether a ghost is on Pac-Man's tile
-    public boolean isGhostOnPacMan() {
+    private boolean isGhostOnPacMan() {
         for (Pawn ghost : m_pawns) {
             if (!ghost.isEaten() && ghost.getPosition().equals(m_pacManPawn.getPosition())) {
                 return true;
@@ -131,7 +131,7 @@ public class PacManGame extends Game {
     }
 
     // This method checks whether Pac-Man has eaten a pac-gum during his turn
-    public boolean justAtePacGum() {
+    private boolean justAtePacGum() {
         Position pac = m_pacManPawn.getPosition();
         for (int i = 0; i < m_listSuperPacGum.size(); i++) {
             SuperPacGum spg = m_listSuperPacGum.get(i);
@@ -147,7 +147,7 @@ public class PacManGame extends Game {
     }
 
     // This method marks the ghosts eaten by Pac-Man as dead
-    public void updateGhostsLives() {
+    private void updateGhostsLives() {
         Position pac = m_pacManPawn.getPosition();
         for (Pawn ghost : m_pawns) {
             if (ghost.getPosition().equals(pac)) {
@@ -220,11 +220,11 @@ public class PacManGame extends Game {
         return m_pawns.size() + 1;
     }
 
-    public boolean isPacManWinner(){
+    private boolean isPacManWinner(){
         return getEatenGums() == INITIAL_PACGUM_NUMBER;
     }
 
-    public boolean isGhostWinner(){
+    private boolean isGhostWinner(){
         return getLives() == 0;
     }
 
@@ -274,7 +274,7 @@ public class PacManGame extends Game {
 
     // This method finishes the current turn
     @Override
-    public void endTurn() {
+    protected void endTurn() {
         if (isGhostOnPacMan() && !m_pacGumEat) {
             m_ghostRemainingStep = 1;
             // A ghost caught Pac-Man

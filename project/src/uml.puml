@@ -18,7 +18,7 @@ package view {
         - m_currentColorIndex : Integer
         - m_currentGhostIndex : Integer
         - <<create>> ViewStyle()
-        + {static} loadImage(path : String)
+        - {static} loadImage(path : String)
         + {static} getNextClassicColor()
         + {static} getNextGhostIcon()
         + {static} resetPawnStyles()
@@ -51,7 +51,7 @@ package view {
                 + <<create>> InfoPanel()
                 + {abstract} setGame(game : Game)
                 # {abstract} refresh()
-                + addPawn(pawn : Pawn)
+                + addPawn(pawn : Pawn) : PawnObserver
                 + updatePawnMoved()
                 + updatePawnStats()
             }
@@ -59,7 +59,7 @@ package view {
             class ClassicInfoPanel extends InfoPanel {
                 + <<create>> ClassicInfoPanel()
                 + setGame(game : Game)
-                + addPawn(pawn : Pawn)
+                + addPawn(pawn : Pawn) : PawnObserver
                 # refresh()
             }
 
@@ -82,9 +82,9 @@ package view {
     package pawnView {
         abstract class PawnView <<abstract>> {
             + <<create>> PawnView(game : Game, pawn : Pawn, board : BoardPanel)
-            + {abstract} draw(x : Integer, y : Integer, size : Integer)
-            + {abstract} drawStroke(x : Integer, y : Integer, size : Integer)
-            + updatePosition()
+            # {abstract} draw(x : Integer, y : Integer, size : Integer)
+            # {abstract} drawStroke(x : Integer, y : Integer, size : Integer)
+            - updatePosition()
             + updatePawnMoved()
             + updatePawnStats()
             + updateCurrentPawn()
@@ -95,24 +95,24 @@ package view {
 
         class ClassicPawnView extends PawnView {
             + <<create>> ClassicPawnView(game : Game, pawn : Pawn, boardPanel : BoardPanel)
-            + draw(x : Integer, y : Integer, size : Integer)
-            + drawStroke(x : Integer, y : Integer, size : Integer)
-            + setColor(color)
-            + getColor()
+            # draw(x : Integer, y : Integer, size : Integer)
+            # drawStroke(x : Integer, y : Integer, size : Integer)
+            - setColor(color)
+            - getColor()
         }
 
         class GhostPawnView extends PawnView {
             + <<create>> GhostPawnView(game : Game, pawn : Pawn, boardPanel : BoardPanel)
-            + draw(x : Integer, y : Integer, size : Integer)
-            + drawStroke(x : Integer, y : Integer, size : Integer)
-            + setIcon(image)
-            + getIcon()
+            # draw(x : Integer, y : Integer, size : Integer)
+            # drawStroke(x : Integer, y : Integer, size : Integer)
+            - setIcon(image)
+            - getIcon()
         }
 
         class PacManPawnView extends PawnView {
             + <<create>> PacManPawnView(game : Game, pawn : Pawn, boardPanel : BoardPanel)
-            + draw(x : Integer, y : Integer, size : Integer)
-            + drawStroke(x : Integer, y : Integer, size : Integer)
+            # draw(x : Integer, y : Integer, size : Integer)
+            # drawStroke(x : Integer, y : Integer, size : Integer)
         }
 
         class PawnViewFactory {
@@ -150,19 +150,19 @@ package view {
             abstract class EndScreen <<abstract>> {
                 + <<create>> EndScreen(controller : Controller)
                 + {abstract} setGame(game : Game)
-                + {abstract} display()
+                # {abstract} display()
             }
 
             class ClassicEndScreen extends EndScreen {
                 + <<create>> ClassicEndScreen(controller : Controller)
                 + setGame(game : Game)
-                + display()
+                # display()
             }
 
             class PacManEndScreen extends EndScreen {
                 + <<create>> PacManEndScreen(controller : Controller)
                 + setGame(game : Game)
-                + display()
+                # display()
             }
         }
     }
@@ -214,17 +214,17 @@ package model {
             + movePawn(target : Position)
             + placeWall(wall : Wall)
             # afterWallPlaced(pawn : Pawn)
-            + endTurn()
+            # endTurn()
             # canPlay(index : Integer) : Boolean
             # canReplay() : Boolean
             # setWinner(pawnIndex : Integer)
             + setStep(step : Step)
-            - notifyObserversPlacement()
-            - notifyObserversPlaying()
-            - notifyObserversEnd()
+            - notifyPlacement()
+            - notifyPlaying()
+            - notifyEnd()
             - notifyCurrentPawn()
             # {abstract} verifyGameOver()
-            # isValidMove(pawn : Pawn, newPos : Position) : Boolean
+            - isValidMove(pawn : Pawn, newPos : Position) : Boolean
             + getPossibleMoves(current : Position) : Position[*]
             + canPlaceWall(pawn : Pawn, wall : Wall) : Boolean
             + getRemainingInitialWalls() : Integer
@@ -243,7 +243,6 @@ package model {
             + addObserver(e : GameObserver)
             + addBoardObserver(o : BoardObserver)
             + addPawnObserver(o : PawnObserver)
-            + addPawnObserver(index : Integer, o : PawnObserver)
             + addSPGObserver(index : Integer, o : SuperPacGumObserver)
             # getCurrentPawnPosition() : Position
             # getCurrentPawnStartLocation() : Location
@@ -264,10 +263,10 @@ package model {
         class ClassicGame extends Game {
             + <<create>> ClassicGame(nbPlayers : Integer, gridSize : Integer, nbWalls : Integer, againstBot : Boolean)
             # verifyGameOver()
-            + endTurn()
+            # endTurn()
             + canPlaceWall(pawn : Pawn, wall : Wall) : Boolean
-            + hasReachedGoal(pos : Position, start : Location) : Boolean
-            + hasPathToGoal(pawnIndex : Integer, testWall : Wall) : Boolean
+            - hasReachedGoal(pos : Position, start : Location) : Boolean
+            - hasPathToGoal(pawnIndex : Integer, testWall : Wall) : Boolean
             # afterWallPlaced(pawn : Pawn)
         }
 
@@ -279,22 +278,22 @@ package model {
             + <<create>> PacManGame(gridSize : Integer)
             # verifyGameOver()
             # canReplay() : Boolean
-            + endTurn()
+            # endTurn()
             # canPlay(index : Integer) : Boolean
             + getPawn(index : Integer) : Pawn
             + getNbPawns() : Integer
             + getPossibleMoves(current : Position) : Position[*]
-            + isValidWall(wall : Wall) : Boolean
-            + resetRound()
+            # isValidWall(wall : Wall) : Boolean
+            - resetRound()
             + getRemainingInitialWalls() : Integer
             + placeInitialWall(wall : Wall)
             + placeFixeWalls()
             + placeRandomWalls()
-            + isPacManWinner() : Boolean
-            + isGhostWinner() : Boolean
-            + isGhostOnPacMan() : Boolean
-            + justAtePacGum() : Boolean
-            + updateGhostsLives()
+            - isPacManWinner() : Boolean
+            - isGhostWinner() : Boolean
+            - isGhostOnPacMan() : Boolean
+            - justAtePacGum() : Boolean
+            - updateGhostsLives()
             + getLives() : Integer
             + getNbPacManDeath() : Integer
             + getEatenGums() : Integer
@@ -343,8 +342,8 @@ package model {
             - m_gridSize : Integer
             + <<create>> Board(gridSize : Integer)
             + addWall(wall : Wall)
-            + isInside(pos : Position) : Boolean
-            + isBlocked(current : Position, target : Position) : Boolean
+            - isInside(pos : Position) : Boolean
+            - isBlocked(current : Position, target : Position) : Boolean
             + isValidWall(wall : Wall) : Boolean
             + hasPathToRow(start : Position, targetRow : Integer, testWall : Wall) : Boolean
             + hasPathToCol(start : Position, targetCol : Integer, testWall : Wall) : Boolean
@@ -359,8 +358,8 @@ package model {
             + getWalls() : Wall[*]
             + lineOfSight(pacman : Position, ghost : Position) : Boolean
             + posPossible(current : Position, posPawn : Position[*]) : Position[*]
-            # isOccupied(pos : Position, posPawn : Position[*]) : Boolean
-            + canReach(from : Position, to : Position, posPawn : Position[*]) : Boolean
+            - isOccupied(pos : Position, posPawn : Position[*]) : Boolean
+            - canReach(from : Position, to : Position, posPawn : Position[*]) : Boolean
         }
 
         interface BoardObserver <<interface>> {
@@ -420,7 +419,6 @@ package model {
             - m_remainingWalls : Integer
             - m_placedWalls : Integer
             + <<create>> ClassicPawn(startPosition : Position, startLocation : Location, nbWalls : Integer)
-            + <<create>> ClassicPawn(other : ClassicPawn)
             + useWall()
             + getRemainingWalls() : Integer
             + getPlacedWalls() : Integer
@@ -430,7 +428,6 @@ package model {
         class GhostPawn extends Pawn {
             - m_isEaten : Boolean
             + <<create>> GhostPawn(startPosition : Position, startLocation : Location)
-            + <<create>> GhostPawn(other : GhostPawn)
             + setEaten()
             + isEaten() : Boolean
             + resetPosition()
@@ -440,7 +437,6 @@ package model {
         class PacManPawn extends Pawn {
             - m_lifes : Integer
             + <<create>> PacManPawn(startPosition : Position, startLocation : Location)
-            + <<create>> PacManPawn(other : PacManPawn)
             + loseLife()
             + getLifes() : Integer
             + getNbDeath() : Integer

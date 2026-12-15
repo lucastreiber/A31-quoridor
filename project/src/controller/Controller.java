@@ -7,6 +7,7 @@ import model.game.GameFactory;
 import model.game.GameObserver;
 import model.game.Step;
 import model.pawn.Pawn;
+import model.pawn.PawnObserver;
 import model.superPacGum.SuperPacGum;
 import model.superPacGum.SuperPacGumObserver;
 
@@ -158,7 +159,10 @@ public class Controller implements GameObserver {
             boardPanel.add(pv);
             pawn.addObserver(pv);
             m_game.addObserver(pv);
-            m_infoPanel.addPawn(pawn);
+            PawnObserver stats = m_infoPanel.addPawn(pawn);
+            if (stats != null) {
+                pawn.addObserver(stats);
+            }
         }
         for (int i = 0; i < m_game.getNbSPG(); i++) {
             SuperPacGum spg = m_game.getSPG(i);

@@ -42,7 +42,7 @@ public class PacManEndScreen extends EndScreen {
 
     // This method places the title, the winner, the scores and the buttons, from top to bottom
     @Override
-    public void display(JLabel titleLabel, JPanel buttonPanel) {
+    protected void display(JLabel titleLabel, JPanel buttonPanel) {
         // The glue centers everything vertically
         super.add(Box.createVerticalGlue());
         super.add(titleLabel);

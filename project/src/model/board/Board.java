@@ -63,7 +63,7 @@ public class Board {
     }
 
     // This method answers the question : is the position inside the board ?
-    public boolean isInside(Position pos) {
+    private boolean isInside(Position pos) {
         int row = pos.getRow();
         int col = pos.getCol();
         return row >= 0 && row < m_gridSize && col >= 0 && col < m_gridSize;
@@ -73,7 +73,7 @@ public class Board {
     // The space between them in m_wallGrid is in the middle of their indices => we calculate the average between them
     // Example : pos1(row1,col1) and pos2(row2,col2) =>
     // in the grid, the middle is at [row1 + row2][col1 + col2]
-    public boolean isBlocked(Position current, Position target) {
+    private boolean isBlocked(Position current, Position target) {
         int row = current.getRow() + target.getRow();
         int col = current.getCol() + target.getCol();
         return m_wallGrid[row][col];
@@ -299,7 +299,7 @@ public class Board {
     }
 
     // This method answers the question : is position "pos" already occupied ?
-    protected boolean isOccupied(Position pos, ArrayList<Position> posPawn) {
+    private boolean isOccupied(Position pos, ArrayList<Position> posPawn) {
         for (Position pp : posPawn) {
             if (pp.equals(pos)) {
                 return true;
@@ -309,7 +309,7 @@ public class Board {
     }
 
     // This method answers the question : can the position "to" be reached from the position "from" ?
-    public boolean canReach(Position from, Position to, ArrayList<Position> posPawn) {
+    private boolean canReach(Position from, Position to, ArrayList<Position> posPawn) {
         return isInside(to) && !isBlocked(from, to) && !isOccupied(to, posPawn);
     }
 

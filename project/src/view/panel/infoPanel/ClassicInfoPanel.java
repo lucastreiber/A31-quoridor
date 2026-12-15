@@ -2,6 +2,7 @@ package view.panel.infoPanel;
 
 import model.game.Game;
 import model.pawn.Pawn;
+import model.pawn.PawnObserver;
 
 import javax.swing.*;
 import java.awt.*;
@@ -26,7 +27,7 @@ public class ClassicInfoPanel extends InfoPanel {
 
     // This method adds the stats block of a pawn below the previous ones
     @Override
-    public void addPawn(Pawn pawn) {
+    public PawnObserver addPawn(Pawn pawn) {
         // The display number and the color only depend on the order the pawns are added
         int number = m_stats.size();
         // Each new component goes just before the bottom glue (the last component)
@@ -36,11 +37,11 @@ public class ClassicInfoPanel extends InfoPanel {
         }
         Color color = CLASSIC_PAWN_COLORS[number % CLASSIC_PAWN_COLORS.length];
         PawnStats stats = new PawnStats(pawn, "Joueur " + (number + 1), color);
-        pawn.addObserver(stats);
         m_stats.add(stats);
         add(stats, getComponentCount() - 1);
         revalidate();
         repaint();
+        return stats;
     }
 
     // This method does nothing : each PawnStats refreshes itself when its pawn changes

@@ -61,5 +61,5 @@ public abstract class EndScreen extends JPanel {
     public abstract void setGame(Game game);
 
     // This method places the components of the screen, from top to bottom
-    public abstract void display(JLabel titleLabel, JPanel m_buttonPanel);
+    protected abstract void display(JLabel titleLabel, JPanel m_buttonPanel);
 }

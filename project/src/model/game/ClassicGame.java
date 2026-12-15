@@ -62,7 +62,7 @@ public class ClassicGame extends Game {
     }
 
     // This method checks whether the "pos" Position is the goal position for the "start" Location
-    public boolean hasReachedGoal(Position pos, Location start) {
+    private boolean hasReachedGoal(Position pos, Location start) {
         int last = getBoardSize() - 1;
         switch (start) {
             case TOP: return pos.getRow() == last;
@@ -74,7 +74,7 @@ public class ClassicGame extends Game {
     }
 
     // This method checks whether a pawn can still reach its destination even if the "testWall" is placed
-     public boolean hasPathToGoal(int pawnIndex, Wall testWall) {
+     private boolean hasPathToGoal(int pawnIndex, Wall testWall) {
         Position startPos = getPawnPosition(pawnIndex);
         Location startLoc = getPawnStartLocation(pawnIndex);
         int last = getBoardSize() - 1;
@@ -100,7 +100,7 @@ public class ClassicGame extends Game {
 
     // This method finishes the current turn
     @Override
-    public void endTurn() {
+    protected void endTurn() {
         super.endTurn();
         // If the game goes on and it is now the bot's turn, it plays immediately
         if (m_bot != null && getWinnerIndex() == -1 && getCurrentPawnIndex() == BOT_INDEX) {

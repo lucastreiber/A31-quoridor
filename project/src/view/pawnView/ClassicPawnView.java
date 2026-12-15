@@ -18,22 +18,22 @@ public class ClassicPawnView extends PawnView {
 
     // This method draws the pawn as a disc of its color
     @Override
-    public void draw(Graphics g, int x, int y, int size) {
+    protected void draw(Graphics g, int x, int y, int size) {
         g.setColor(getColor());
         g.fillOval(x, y, size, size);
     }
 
     // This method draws a circle around the pawn
     @Override
-    public void drawStroke(Graphics2D g2, int x, int y, int size) {
+    protected void drawStroke(Graphics2D g2, int x, int y, int size) {
         g2.drawOval(x, y, size, size);
     }
 
-    public void setColor(Color color) {
+    private void setColor(Color color) {
         m_color = color;
     }
 
-    public Color getColor() {
+    private Color getColor() {
         return m_color;
     }
 }

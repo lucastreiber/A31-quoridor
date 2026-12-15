@@ -21,7 +21,7 @@ public abstract class InfoPanel extends JPanel implements PawnObserver {
     protected abstract void refresh();
 
     // This method adds the stats of a pawn to the panel (nothing by default)
-    public void addPawn(Pawn pawn) {}
+    public PawnObserver addPawn(Pawn pawn) {return null;}
 
     // This method is triggered when the pawn moves to another tile (or goes back to its start position)
     public void updatePawnMoved() {refresh();}

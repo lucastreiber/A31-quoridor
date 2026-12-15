@@ -63,7 +63,7 @@ public abstract class Game {
     }
 
     // This method finishes the current turn
-    public void endTurn() {
+    protected void endTurn() {
         // Different for each game mode
         verifyGameOver();
         if (m_over) {
@@ -92,13 +92,13 @@ public abstract class Game {
         m_currentStep = step;
         switch(step) {
             case PLACEMENT -> {
-                notifyObserversPlacement();
+                notifyPlacement();
             }
             case PLAYING -> {
-                notifyObserversPlaying();
+                notifyPlaying();
             }
             case END -> {
-                notifyObserversEnd();
+                notifyEnd();
             }
         }
     }
@@ -107,7 +107,7 @@ public abstract class Game {
     protected abstract void verifyGameOver();
 
     // This method checks whether a move is valid
-    protected boolean isValidMove(Pawn pawn, Position newPos) {
+    private boolean isValidMove(Pawn pawn, Position newPos) {
         return getPossibleMoves(pawn.getPosition()).contains(newPos);
     }
 
@@ -125,7 +125,7 @@ public abstract class Game {
         m_board.clearWalls();
     }
 
-    private void notifyObserversPlacement()
+    private void notifyPlacement()
     {
         // We loop over a copy : an observer may subscribe while being notified
         for (GameObserver o : new ArrayList<>(m_observers)) {
@@ -133,7 +133,7 @@ public abstract class Game {
         }
     }
 
-    private void notifyObserversPlaying()
+    private void notifyPlaying()
     {
         // We loop over a copy : an observer may subscribe while being notified
         for (GameObserver o : new ArrayList<>(m_observers)) {
@@ -141,7 +141,7 @@ public abstract class Game {
         }
     }
 
-    private void notifyObserversEnd()
+    private void notifyEnd()
     {
         // We loop over a copy : an observer may subscribe while being notified
         for (GameObserver o : new ArrayList<>(m_observers)) {
